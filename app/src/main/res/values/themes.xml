@@ -1,7 +1,17 @@
 <resources>
     <style name="Theme.TvProxy" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">#101010</item>
-        <item name="colorPrimary">#7CFC00</item>
-        <item name="colorAccent">#7CFC00</item>
+        <item name="android:windowBackground">#0B1426</item>
+        <item name="colorPrimary">#83D9FF</item>
+        <item name="colorAccent">#83D9FF</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    <style name="TvButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/tv_button_bg</item>
+        <item name="android:textColor">#F1F5FF</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
     </style>
 </resources>

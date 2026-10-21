@@ -8,10 +8,12 @@ import com.github.kr328.clash.common.compat.startForegroundServiceCompat
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
-        if (!SettingsStore.isAutoStartEnabled(context)) return
-
         val serviceIntent = Intent(context, ProxyService::class.java).apply {
-            action = ProxyService.ACTION_START
+            action = if (SettingsStore.isAutoStartEnabled(context) && SettingsStore.wasConnected(context)) {
+                ProxyService.ACTION_START
+            } else {
+                ProxyService.ACTION_RECOVER
+            }
         }
         context.startForegroundServiceCompat(serviceIntent)
     }

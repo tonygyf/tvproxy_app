@@ -1,12 +1,15 @@
 package com.tvip.proxy
 
 import android.content.Intent
+import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Build
+import android.net.Uri
+import android.util.LruCache
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -41,6 +44,8 @@ class MainActivity : AppCompatActivity() {
     private var autoRetestJob: Job? = null
     private var activeTestJob: Job? = null
     private val imageLoadJobs = mutableMapOf<ImageView, Job>()
+    private val imageCache = LruCache<String, Bitmap>(12)
+    private var lastRenderedRunning: Boolean? = null
 
     private var baselineOffIp: String? = null
     private var proxyOnIp: String? = null
@@ -55,7 +60,6 @@ class MainActivity : AppCompatActivity() {
     private data class ProbeCardItem(
         val name: String,
         val regionLabel: String,
-        val iconUrl: String?,
         val statusText: String,
         val detailText: String,
         val latencyText: String,
@@ -77,6 +81,11 @@ class MainActivity : AppCompatActivity() {
             val url = binding.editSubUrl.text.toString().trim()
             if (url.isEmpty()) {
                 Toast.makeText(this, "请先输入订阅地址", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val uri = Uri.parse(url)
+            if (uri.scheme !in listOf("https", "http") || uri.host.isNullOrBlank()) {
+                Toast.makeText(this, "请输入有效的 HTTP 或 HTTPS 订阅链接", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             SettingsStore.setSubscriptionUrl(this, url)
@@ -104,6 +113,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnRefreshNodes.setOnClickListener {
             refreshNodeList()
         }
+        binding.btnTestNetwork.setOnClickListener { testNetwork() }
 
         binding.cardDomestic.setOnClickListener { onCardClicked("domestic") }
         binding.cardForeign.setOnClickListener { onCardClicked("foreign") }
@@ -122,12 +132,20 @@ class MainActivity : AppCompatActivity() {
         latestProbeCards = buildLoadingProbeCards()
         renderProbeCards(latestProbeCards)
         updateDetailNavigationState()
-        binding.btnConnect.requestFocus()
+        if (ProxyManager.isRunning()) binding.btnDisconnect.requestFocus() else binding.btnConnect.requestFocus()
+        if (!ProxyManager.isRunning() && SystemProxy.hasLocalSettings(this)) {
+            startForegroundServiceCompat(Intent(this, ProxyService::class.java).apply {
+                action = ProxyService.ACTION_RECOVER
+            })
+        }
         testNetwork()
     }
 
     override fun onResume() {
         super.onResume()
+        val granted = checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+        binding.textPermission.text = if (granted) "系统代理授权已就绪" else "首次使用：请在电脑上通过 ADB 完成一次授权"
+        binding.textGrantCommand.visibility = if (granted) View.GONE else View.VISIBLE
         updateStatusText(ProxyService.lastStatus)
         ProxyService.statusListener = { status ->
             runOnUiThread {
@@ -145,51 +163,86 @@ class MainActivity : AppCompatActivity() {
         autoRetestJob?.cancel()
     }
 
-    private fun refreshNodeList() {
-        val result = ProxyManager.listNodes()
+    private fun refreshNodeList(focusNode: String? = null) {
+        val result = if (ProxyManager.isRunning()) ProxyManager.listNodes() else null
         binding.nodeListContainer.removeAllViews()
 
         if (result == null) {
-            Toast.makeText(this, "还没有可用节点，先确认代理已连接成功", Toast.LENGTH_SHORT).show()
+            binding.textNodeCount.text = "可用节点"
+            binding.textNodeHint.text = "导入订阅并连接后，节点会显示在这里"
             return
         }
 
         val (groupName, nodes) = result
         val current = ProxyManager.currentNode()
+        binding.textNodeCount.text = "可用节点 · ${nodes.size}"
+        binding.textNodeHint.text = if (nodes.isEmpty()) "订阅中没有可选择的节点" else "上下选择节点 · 确认键切换"
+        binding.textCurrentNode.text = "当前节点：${current ?: "未选择"}"
 
+        val buttons = mutableListOf<Button>()
         for (node in nodes) {
             val button = Button(this).apply {
+                id = View.generateViewId()
+                tag = node.name
                 text = if (node.name == current) "● ${node.name}（当前使用）" else node.name
-                gravity = Gravity.START
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                isSelected = node.name == current
+                isEnabled = !ProxyService.isBusy
+                isAllCaps = false
+                textSize = 15f
+                minHeight = dp(52)
                 setTextColor(android.graphics.Color.WHITE)
                 setBackgroundResource(R.drawable.tv_button_bg)
                 val marginParams = android.widget.LinearLayout.LayoutParams(
                     android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                     android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    setMargins(0, 8, 0, 8)
+                    setMargins(0, 0, 0, dp(8))
                 }
                 layoutParams = marginParams
-                setPadding(32, 24, 32, 24)
+                setPadding(dp(14), dp(10), dp(14), dp(10))
                 setOnClickListener {
                     val ok = ProxyManager.selectNode(groupName, node.name)
                     if (ok) {
                         SettingsStore.setSelectedNode(this@MainActivity, node.name)
                         Toast.makeText(this@MainActivity, "已切换到 ${node.name}", Toast.LENGTH_SHORT)
                             .show()
-                        refreshNodeList()
+                        refreshNodeList(node.name)
                         scheduleRetest()
                     } else {
                         Toast.makeText(this@MainActivity, "切换失败", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
+            buttons += button
             binding.nodeListContainer.addView(button)
         }
+        buttons.forEachIndexed { index, button ->
+            button.nextFocusUpId = if (index == 0) binding.btnRefreshNodes.id else buttons[index - 1].id
+            button.nextFocusDownId = buttons.getOrNull(index + 1)?.id ?: button.id
+            button.nextFocusLeftId = binding.btnDisconnect.id
+            button.nextFocusRightId = button.id
+        }
+        binding.btnRefreshNodes.nextFocusDownId = buttons.firstOrNull()?.id ?: binding.btnRefreshNodes.id
+        buttons.firstOrNull { it.tag == focusNode }?.requestFocus()
     }
 
     private fun updateStatusText(status: String) {
         binding.textStatus.text = "状态：$status"
+        val running = ProxyManager.isRunning()
+        val connectHadFocus = binding.btnConnect.hasFocus()
+        binding.btnConnect.isEnabled = !ProxyService.isBusy && !running
+        if (connectHadFocus && !binding.btnConnect.isEnabled) binding.btnDisconnect.requestFocus()
+        binding.btnImport.isEnabled = !ProxyService.isBusy
+        binding.btnRefreshNodes.isEnabled = running && !ProxyService.isBusy
+        for (index in 0 until binding.nodeListContainer.childCount) {
+            binding.nodeListContainer.getChildAt(index).isEnabled = running && !ProxyService.isBusy
+        }
+        if (lastRenderedRunning != running) {
+            lastRenderedRunning = running
+            refreshNodeList()
+        }
+        if (!running) binding.textCurrentNode.text = "上次节点：${SettingsStore.getSelectedNode(this) ?: "未选择"}"
     }
 
     private fun onCardClicked(key: String) {
@@ -200,9 +253,6 @@ class MainActivity : AppCompatActivity() {
 
         selectedCard = key
         applySelectedDetail()
-        if (selectedCard != null) {
-            testNetwork()
-        }
     }
 
     private fun collapseDetailBanner(restoreFocus: Boolean = true) {
@@ -218,14 +268,11 @@ class MainActivity : AppCompatActivity() {
         val visible = selectedCard != null
         binding.detailBanner.visibility =
             if (visible) View.VISIBLE else View.GONE
+        binding.mainContentContainer.visibility = if (visible) View.GONE else View.VISIBLE
         lockMainContentFocus(visible)
         if (visible) {
             binding.tvDetailBannerTitle.text = "网站连接详情"
-            binding.tvDetailBannerHint.text = "共 ${latestProbeCards.size} 个站点，含国内/国外"
-            renderProbeCards(latestProbeCards)
-            binding.detailBannerScroll.post {
-                binding.detailBannerScroll.smoothScrollTo(0, 0)
-            }
+            binding.tvDetailBannerHint.text = "${latestProbeCards.size} 个站点 · 上下滚动 · 返回收起"
         } else {
             binding.detailBannerScroll.scrollTo(0, 0)
         }
@@ -242,6 +289,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun testNetwork() {
         activeTestJob?.cancel()
+        binding.btnTestNetwork.isEnabled = false
 
         binding.tvDomesticIp.text = "测试中..."
         binding.tvDomesticLoc.text = "-"
@@ -258,6 +306,7 @@ class MainActivity : AppCompatActivity() {
         activeTestJob = lifecycleScope.launch(Dispatchers.IO) {
             val proxySnapshot = NetworkDiagnostics.readProxySnapshot(this@MainActivity)
             val cfDeferred = async { NetworkDiagnostics.fetchCloudflareTrace(this@MainActivity) }
+            val domesticGeoDeferred = async { NetworkDiagnostics.fetchGeoInfo(this@MainActivity, direct = true) }
             val domesticJobs = NetworkDiagnostics.domesticEndpoints.map { endpoint ->
                 async { NetworkDiagnostics.testEndpoint(this@MainActivity, endpoint) }
             }
@@ -266,21 +315,23 @@ class MainActivity : AppCompatActivity() {
             }
 
             val cfTrace = cfDeferred.await()
-            val geoInfo = NetworkDiagnostics.fetchGeoInfo(this@MainActivity, cfTrace?.ip)
+            val geoInfo = domesticGeoDeferred.await()
+            val foreignGeo = if (cfTrace == null) NetworkDiagnostics.fetchGeoInfo(this@MainActivity) else null
             val domesticResults = domesticJobs.awaitAll()
             val foreignResults = foreignJobs.awaitAll()
-            val exitIp = cfTrace?.ip?.takeIf { it.isNotBlank() } ?: geoInfo?.ip?.takeIf { it.isNotBlank() }
+            val exitIp = cfTrace?.ip?.takeIf { it.isNotBlank() } ?: foreignGeo?.ip?.takeIf { it.isNotBlank() }
 
             recordProxyHistory(proxySnapshot.enabled, exitIp)
 
             withContext(Dispatchers.Main) {
+                binding.btnTestNetwork.isEnabled = true
                 binding.tvDomesticIp.text = geoInfo?.ip?.ifBlank { "获取失败" } ?: "获取失败"
                 binding.tvDomesticLoc.text = formatDomesticLocation(geoInfo)
                 updateFlag(binding.ivDomesticFlag, geoInfo?.countryCode)
 
                 binding.tvForeignIp.text = exitIp ?: "获取失败"
-                binding.tvForeignLoc.text = formatForeignLocation(cfTrace, geoInfo)
-                updateFlag(binding.ivForeignFlag, cfTrace?.countryCode ?: geoInfo?.countryCode)
+                binding.tvForeignLoc.text = formatForeignLocation(cfTrace, foreignGeo)
+                updateFlag(binding.ivForeignFlag, cfTrace?.countryCode ?: foreignGeo?.countryCode)
 
                 binding.tvCfIp.text = cfTrace?.ip?.ifBlank { "获取失败" } ?: "获取失败"
                 binding.tvCfLoc.text = formatCloudflareLocation(cfTrace)
@@ -288,7 +339,7 @@ class MainActivity : AppCompatActivity() {
 
                 val domesticOk = domesticResults.count { it.status == NetworkDiagnostics.ProbeStatus.SUCCESS }
                 val foreignOk = foreignResults.count { it.status == NetworkDiagnostics.ProbeStatus.SUCCESS }
-                binding.tvConnStatus.text = "国内 $domesticOk/4 · 国外 $foreignOk/5"
+                binding.tvConnStatus.text = "国内 $domesticOk/${domesticResults.size} · 国外 $foreignOk/${foreignResults.size}"
                 binding.tvConnDetail.text = "更新于 ${formatTimestamp(System.currentTimeMillis())}"
                 binding.ivConnFlag.setImageDrawable(null)
 
@@ -487,7 +538,6 @@ class MainActivity : AppCompatActivity() {
             ProbeCardItem(
                 name = endpoint.name,
                 regionLabel = "国内",
-                iconUrl = iconUrlForSite(endpoint.name),
                 statusText = "测试中",
                 detailText = "等待网络请求",
                 latencyText = "...",
@@ -498,7 +548,6 @@ class MainActivity : AppCompatActivity() {
             ProbeCardItem(
                 name = endpoint.name,
                 regionLabel = "国外",
-                iconUrl = iconUrlForSite(endpoint.name),
                 statusText = "测试中",
                 detailText = "等待网络请求",
                 latencyText = "...",
@@ -535,7 +584,6 @@ class MainActivity : AppCompatActivity() {
         return ProbeCardItem(
             name = name,
             regionLabel = regionLabel,
-            iconUrl = iconUrlForSite(name),
             statusText = status.label,
             detailText = detailText,
             latencyText = latencyText,
@@ -586,14 +634,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val iconView = ImageView(this).apply {
+        val iconView = TextView(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
-            setImageResource(android.R.drawable.ic_menu_compass)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            background = getDrawable(R.drawable.tv_edittext_bg)
-            setPadding(dp(6), dp(6), dp(6), dp(6))
+            text = item.name.take(1)
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor("#83D9FF"))
+            setBackgroundResource(R.drawable.tv_panel_bg)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        updateRemoteImage(iconView, item.iconUrl, android.R.drawable.ic_menu_compass)
 
         val textColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -606,20 +655,20 @@ class MainActivity : AppCompatActivity() {
         val titleView = TextView(this).apply {
             text = "${item.name} ${item.regionLabel}"
             setTextColor(Color.WHITE)
-            textSize = 14f
+            textSize = 15f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
 
         val subtitleView = TextView(this).apply {
             text = item.detailText
             setTextColor(Color.parseColor("#9E9E9E"))
-            textSize = 11f
+            textSize = 13f
             maxLines = 1
         }
 
         val latencyView = TextView(this).apply {
             text = item.latencyText
-            setTextColor(if (item.success) Color.parseColor("#FF9800") else Color.parseColor("#B0BEC5"))
+            setTextColor(if (item.success) Color.parseColor("#83D9FF") else Color.parseColor("#B0BEC5"))
             textSize = 15f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             gravity = Gravity.END
@@ -637,7 +686,7 @@ class MainActivity : AppCompatActivity() {
         val firstTargetId = if (selectedCard != null && detailCardViews.isNotEmpty()) {
             detailCardViews.first().id
         } else {
-            binding.btnImport.id
+            binding.btnConnect.takeIf { it.isEnabled }?.id ?: binding.btnDisconnect.id
         }
         listOf(
             binding.cardDomestic,
@@ -716,21 +765,6 @@ class MainActivity : AppCompatActivity() {
         return false
     }
 
-    private fun iconUrlForSite(name: String): String? {
-        return when (name) {
-            "抖音" -> "https://www.douyin.com/favicon.ico"
-            "Bilibili" -> "https://www.bilibili.com/favicon.ico"
-            "微信" -> "https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico"
-            "淘宝" -> "https://www.taobao.com/favicon.ico"
-            "GitHub" -> "https://github.com/favicon.ico"
-            "Telegram" -> "https://telegram.org/favicon.ico"
-            "X.com" -> "https://abs.twimg.com/favicons/twitter.3.ico"
-            "YouTube" -> "https://www.youtube.com/favicon.ico"
-            "Google" -> "https://www.google.com/favicon.ico"
-            else -> null
-        }
-    }
-
     private fun updateFlag(imageView: ImageView, countryCode: String?) {
         val url = countryCode?.takeIf { it.isNotBlank() }
             ?.let { "https://flagcdn.com/w320/${it.lowercase(Locale.ROOT)}.png" }
@@ -760,6 +794,10 @@ class MainActivity : AppCompatActivity() {
         imageUrl: String?,
         placeholderResId: Int? = null
     ) {
+        if (imageView.tag == imageUrl && imageUrl != null && imageCache.get(imageUrl) != null) {
+            imageView.setImageBitmap(imageCache.get(imageUrl))
+            return
+        }
         imageLoadJobs.remove(imageView)?.cancel()
         imageView.tag = imageUrl
 
@@ -772,18 +810,25 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        imageLoadJobs[imageView] = lifecycleScope.launch {
+        imageCache.get(imageUrl)?.let {
+            imageView.setImageBitmap(it)
+            return
+        }
+        val job = lifecycleScope.launch {
             val bitmap = withContext(Dispatchers.IO) {
                 fetchBitmap(imageUrl)
             }
             if (imageView.tag == imageUrl && bitmap != null) {
+                imageCache.put(imageUrl, bitmap)
                 imageView.setImageBitmap(bitmap)
             }
         }
+        imageLoadJobs[imageView] = job
+        job.invokeOnCompletion { imageLoadJobs.remove(imageView, job) }
     }
 
     private fun fetchBitmap(imageUrl: String): Bitmap? {
-        val connection = (URL(imageUrl).openConnection() as? HttpURLConnection)
+        val connection = (URL(imageUrl).openConnection(NetworkDiagnostics.readProxySnapshot(this).toJavaProxy()) as? HttpURLConnection)
             ?: return null
         return try {
             connection.connectTimeout = 4000

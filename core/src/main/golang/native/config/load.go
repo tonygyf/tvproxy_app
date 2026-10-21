@@ -30,8 +30,10 @@ func logDns(cfg *config.RawConfig) {
 }
 
 func UnmarshalAndPatch(profilePath string) (*config.RawConfig, error) {
-	configPath := P.Join(profilePath, "config.yaml")
+	return unmarshalAndPatchFile(P.Join(profilePath, "config.yaml"), profilePath)
+}
 
+func unmarshalAndPatchFile(configPath, profilePath string) (*config.RawConfig, error) {
 	configData, err := os.ReadFile(configPath)
 	if err != nil {
 		return nil, err

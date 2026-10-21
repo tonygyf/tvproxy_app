@@ -1,351 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#101010"
-    android:padding="32dp">
-
-    <!-- Fixed Network Status Banner at the top -->
-    <LinearLayout
-        android:id="@+id/networkBanner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingBottom="16dp"
-        android:weightSum="4">
-
-        <!-- Domestic -->
-        <FrameLayout
-            android:id="@+id/cardDomestic"
-            android:layout_width="0dp"
-            android:layout_height="120dp"
-            android:layout_weight="1"
-            android:focusable="true"
-            android:clickable="true"
-            android:background="#222222"
-            android:foreground="@drawable/tv_card_fg"
-            android:layout_marginEnd="8dp">
-
-            <ImageView
-                android:id="@+id/ivDomesticFlag"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:alpha="0.3"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="国内测试" android:textColor="#FFFFFF" android:textStyle="bold"/>
-                <TextView android:id="@+id/tvDomesticIp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:textColor="#4285F4" android:textSize="16sp" android:layout_marginTop="8dp"/>
-                <TextView android:id="@+id/tvDomesticLoc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:textColor="#AAAAAA" android:textSize="12sp" android:layout_marginTop="4dp"/>
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/tv_screen_bg"
+    android:paddingStart="32dp" android:paddingEnd="32dp" android:paddingTop="20dp" android:paddingBottom="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="电视代理" android:textColor="#F1F5FF" android:textSize="24sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:text="方向键移动 · 确认键选择 · 返回键收起详情" android:textColor="#9FAFC7" android:textSize="13sp" />
+        <Button android:id="@+id/btnTestNetwork" style="@style/TvButton" android:layout_width="120dp" android:layout_height="44dp" android:text="检测网络" android:textSize="14sp" />
+        <TextView android:id="@+id/textVersion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:textColor="#9FAFC7" android:textSize="12sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/networkBanner" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp" android:layout_marginBottom="16dp">
+        <FrameLayout android:id="@+id/cardDomestic" android:layout_width="0dp" android:layout_height="104dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:focusable="true" android:clickable="true" android:background="@drawable/tv_panel_bg" android:foreground="@drawable/tv_card_fg" android:contentDescription="国内直连，确认键展开详情">
+            <ImageView android:id="@+id/ivDomesticFlag" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha="0.12" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="国内直连" android:textColor="#B5C4DC" android:textSize="13sp" />
+                <TextView android:id="@+id/tvDomesticIp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="—" android:textColor="#83D9FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/tvDomesticLoc" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="—" android:textColor="#B5C4DC" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" />
             </LinearLayout>
         </FrameLayout>
-
-        <!-- Foreign -->
-        <FrameLayout
-            android:id="@+id/cardForeign"
-            android:layout_width="0dp"
-            android:layout_height="120dp"
-            android:layout_weight="1"
-            android:focusable="true"
-            android:clickable="true"
-            android:background="#222222"
-            android:foreground="@drawable/tv_card_fg"
-            android:layout_marginEnd="8dp">
-
-            <ImageView
-                android:id="@+id/ivForeignFlag"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:alpha="0.3"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="国外测试" android:textColor="#FFFFFF" android:textStyle="bold"/>
-                <TextView android:id="@+id/tvForeignIp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:textColor="#4285F4" android:textSize="16sp" android:layout_marginTop="8dp"/>
-                <TextView android:id="@+id/tvForeignLoc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:textColor="#AAAAAA" android:textSize="12sp" android:layout_marginTop="4dp"/>
+        <FrameLayout android:id="@+id/cardForeign" android:layout_width="0dp" android:layout_height="104dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:focusable="true" android:clickable="true" android:background="@drawable/tv_panel_bg" android:foreground="@drawable/tv_card_fg" android:contentDescription="代理出口，确认键展开详情">
+            <ImageView android:id="@+id/ivForeignFlag" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha="0.12" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="代理出口" android:textColor="#B5C4DC" android:textSize="13sp" />
+                <TextView android:id="@+id/tvForeignIp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="—" android:textColor="#83D9FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/tvForeignLoc" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="—" android:textColor="#B5C4DC" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" />
             </LinearLayout>
         </FrameLayout>
-
-        <!-- CF -->
-        <FrameLayout
-            android:id="@+id/cardCf"
-            android:layout_width="0dp"
-            android:layout_height="120dp"
-            android:layout_weight="1"
-            android:focusable="true"
-            android:clickable="true"
-            android:background="#222222"
-            android:foreground="@drawable/tv_card_fg"
-            android:layout_marginEnd="8dp">
-
-            <ImageView
-                android:id="@+id/ivCfFlag"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:alpha="0.3"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CloudFlare" android:textColor="#FFFFFF" android:textStyle="bold"/>
-                <TextView android:id="@+id/tvCfIp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:textColor="#4285F4" android:textSize="16sp" android:layout_marginTop="8dp"/>
-                <TextView android:id="@+id/tvCfLoc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:textColor="#AAAAAA" android:textSize="12sp" android:layout_marginTop="4dp"/>
+        <FrameLayout android:id="@+id/cardCf" android:layout_width="0dp" android:layout_height="104dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:focusable="true" android:clickable="true" android:background="@drawable/tv_panel_bg" android:foreground="@drawable/tv_card_fg" android:contentDescription="Cloudflare，确认键展开详情">
+            <ImageView android:id="@+id/ivCfFlag" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha="0.12" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cloudflare" android:textColor="#B5C4DC" android:textSize="13sp" />
+                <TextView android:id="@+id/tvCfIp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="—" android:textColor="#83D9FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/tvCfLoc" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="—" android:textColor="#B5C4DC" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" />
             </LinearLayout>
         </FrameLayout>
-
-        <!-- Connectivity -->
-        <FrameLayout
-            android:id="@+id/cardConn"
-            android:layout_width="0dp"
-            android:layout_height="120dp"
-            android:layout_weight="1"
-            android:focusable="true"
-            android:clickable="true"
-            android:background="#222222"
-            android:foreground="@drawable/tv_card_fg">
-
-            <ImageView
-                android:id="@+id/ivConnFlag"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:alpha="0.3"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="墙外测试" android:textColor="#FFFFFF" android:textStyle="bold"/>
-                <TextView android:id="@+id/tvConnStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:textColor="#4285F4" android:textSize="14sp" android:layout_marginTop="8dp"/>
-                <TextView android:id="@+id/tvConnDetail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:textColor="#AAAAAA" android:textSize="12sp" android:layout_marginTop="4dp"/>
+        <FrameLayout android:id="@+id/cardConn" android:layout_width="0dp" android:layout_height="104dp" android:layout_weight="1" android:layout_marginEnd="0dp" android:focusable="true" android:clickable="true" android:background="@drawable/tv_panel_bg" android:foreground="@drawable/tv_card_fg" android:contentDescription="站点连通，确认键展开详情">
+            <ImageView android:id="@+id/ivConnFlag" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha="0.12" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="站点连通" android:textColor="#B5C4DC" android:textSize="13sp" />
+                <TextView android:id="@+id/tvConnStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="—" android:textColor="#83D9FF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/tvConnDetail" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="—" android:textColor="#B5C4DC" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/detailBanner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/tv_detail_banner_bg"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:contentDescription="@null"
-                android:src="@android:drawable/ic_menu_info_details"
-                android:tint="#FFB74D" />
-
-            <TextView
-                android:id="@+id/tvDetailBannerTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="网站连接详情"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvDetailBannerHint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="再次点击顶部卡片可收起"
-                android:textColor="#8A8A8A"
-                android:textSize="12sp" />
+    <LinearLayout android:id="@+id/detailBanner" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/tv_panel_bg" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/tvDetailBannerTitle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F1F5FF" android:textSize="18sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvDetailBannerHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#B5C4DC" android:textSize="13sp" />
         </LinearLayout>
-
-        <ScrollView
-            android:id="@+id/detailBannerScroll"
-            android:layout_width="match_parent"
-            android:layout_height="260dp"
-            android:layout_marginTop="12dp"
-            android:descendantFocusability="afterDescendants"
-            android:fadeScrollbars="false"
-            android:fillViewport="true"
-            android:overScrollMode="never"
-            android:scrollbars="none">
-
-            <GridLayout
-                android:id="@+id/detailBannerGrid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:columnCount="2"
-                android:descendantFocusability="afterDescendants"
-                android:orientation="horizontal"
-                android:useDefaultMargins="false" />
+        <ScrollView android:id="@+id/detailBannerScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" android:descendantFocusability="afterDescendants" android:fillViewport="true" android:overScrollMode="never" android:scrollbars="vertical" android:fadeScrollbars="false">
+            <GridLayout android:id="@+id/detailBannerGrid" android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="2" android:descendantFocusability="afterDescendants" android:orientation="horizontal" />
         </ScrollView>
     </LinearLayout>
-
-    <!-- Scrollable Content -->
-    <ScrollView
-        android:id="@+id/mainScrollView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:descendantFocusability="afterDescendants"
-        android:layout_weight="1">
-
-        <LinearLayout
-            android:id="@+id/mainContentContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:descendantFocusability="afterDescendants"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="第一次使用：先在电脑上执行这条命令完成一次性授权"
-                android:textColor="#AAAAAA"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/textGrantCommand"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="24dp"
-                android:background="#1E1E1E"
-                android:fontFamily="monospace"
-                android:padding="16dp"
-                android:textColor="#7CFC00"
-                android:textIsSelectable="true"
-                android:textSize="18sp"
-                tools:text="adb shell pm grant com.tvip.proxy android.permission.WRITE_SECURE_SETTINGS" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="订阅地址"
-                android:textColor="#AAAAAA"
-                android:textSize="16sp" />
-
-            <EditText
-                android:id="@+id/editSubUrl"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
-                android:hint="粘贴你的订阅链接"
-                android:inputType="textUri"
-                android:padding="16dp"
-                android:background="@drawable/tv_edittext_bg"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#888888"
-                android:textSize="18sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnImport"
-                    android:layout_width="0dp"
-                    android:layout_height="72dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:text="导入更新节点"
-                    android:textColor="#FFFFFF"
-                    android:background="@drawable/tv_button_bg"
-                    android:textSize="18sp" />
-
-                <Button
-                    android:id="@+id/btnConnect"
-                    android:layout_width="0dp"
-                    android:layout_height="72dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:text="连接"
-                    android:textColor="#FFFFFF"
-                    android:background="@drawable/tv_button_bg"
-                    android:textSize="18sp" />
-
-                <Button
-                    android:id="@+id/btnDisconnect"
-                    android:layout_width="0dp"
-                    android:layout_height="72dp"
-                    android:layout_weight="1"
-                    android:text="断开"
-                    android:textColor="#FFFFFF"
-                    android:background="@drawable/tv_button_bg"
-                    android:textSize="18sp" />
+    <LinearLayout android:id="@+id/mainContentContainer" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:descendantFocusability="afterDescendants" android:baselineAligned="false">
+        <ScrollView android:id="@+id/mainScrollView" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="16dp" android:fillViewport="true" android:descendantFocusability="afterDescendants">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp" android:background="@drawable/tv_panel_bg">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="连接控制" android:textColor="#F1F5FF" android:textSize="18sp" android:textStyle="bold" />
+                <TextView android:id="@+id/textStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="状态：未连接" android:textColor="#83D9FF" android:textSize="15sp" android:accessibilityLiveRegion="polite" />
+                <TextView android:id="@+id/textCurrentNode" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="当前节点：未选择" android:textColor="#B5C4DC" android:textSize="13sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+                    <Button android:id="@+id/btnConnect" style="@style/TvButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp" android:layout_marginEnd="10dp" android:text="连接代理" android:nextFocusRight="@id/btnDisconnect" android:nextFocusDown="@id/editSubUrl" />
+                    <Button android:id="@+id/btnDisconnect" style="@style/TvButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp" android:text="断开 / 恢复直连" android:textSize="15sp" android:nextFocusLeft="@id/btnConnect" android:nextFocusRight="@id/btnRefreshNodes" android:nextFocusDown="@id/editSubUrl" />
+                </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="订阅地址" android:textColor="#B5C4DC" android:textSize="14sp" />
+                <EditText android:id="@+id/editSubUrl" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" android:background="@drawable/tv_edittext_bg" android:hint="输入或粘贴订阅链接" android:inputType="textUri" android:imeOptions="actionDone" android:singleLine="true" android:padding="12dp" android:textColor="#F1F5FF" android:textColorHint="#7F92AE" android:textSize="15sp" android:nextFocusUp="@id/btnConnect" android:nextFocusDown="@id/btnImport" />
+                <Button android:id="@+id/btnImport" style="@style/TvButton" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp" android:text="导入 / 更新订阅" android:nextFocusUp="@id/editSubUrl" android:nextFocusRight="@id/btnRefreshNodes" />
+                <TextView android:id="@+id/textPermission" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textColor="#B5C4DC" android:textSize="13sp" />
+                <TextView android:id="@+id/textGrantCommand" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/tv_edittext_bg" android:padding="12dp" android:fontFamily="monospace" android:textColor="#83D9FF" android:textSize="12sp" android:focusable="true" android:textIsSelectable="true" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/textStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:background="#1E1E1E"
-                android:padding="16dp"
-                android:text="状态：未启动"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp" />
-
-            <TextView
-                android:id="@+id/textVersion"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                android:text="版本 -"
-                android:textColor="#888888"
-                android:textSize="14sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="节点列表"
-                    android:textColor="#AAAAAA"
-                    android:textSize="16sp" />
-
-                <Button
-                    android:id="@+id/btnRefreshNodes"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="#FFFFFF"
-                    android:background="@drawable/tv_button_bg"
-                    android:text="刷新节点" />
+        </ScrollView>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.15" android:orientation="vertical" android:padding="20dp" android:background="@drawable/tv_panel_bg">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical">
+                <TextView android:id="@+id/textNodeCount" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="可用节点" android:textColor="#F1F5FF" android:textSize="18sp" android:textStyle="bold" />
+                <Button android:id="@+id/btnRefreshNodes" style="@style/TvButton" android:layout_width="100dp" android:layout_height="44dp" android:text="刷新列表" android:textSize="14sp" android:nextFocusLeft="@id/btnDisconnect" />
             </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/nodeListContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical" />
-
+            <TextView android:id="@+id/textNodeHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="10dp" android:text="导入订阅并连接后，节点会显示在这里" android:textColor="#9FAFC7" android:textSize="13sp" />
+            <ScrollView android:id="@+id/nodeScrollView" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:descendantFocusability="afterDescendants" android:fillViewport="true">
+                <LinearLayout android:id="@+id/nodeListContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </ScrollView>
         </LinearLayout>
-    </ScrollView>
+    </LinearLayout>
 </LinearLayout>

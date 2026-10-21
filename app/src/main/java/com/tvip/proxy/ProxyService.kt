@@ -9,20 +9,28 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withContext
 
 class ProxyService : Service() {
 
     companion object {
         const val ACTION_START = "com.tvip.proxy.action.START"
         const val ACTION_STOP = "com.tvip.proxy.action.STOP"
+        const val ACTION_RECOVER = "com.tvip.proxy.action.RECOVER"
         const val ACTION_IMPORT = "com.tvip.proxy.action.IMPORT"
         const val CHANNEL_ID = "tvproxy_channel"
         const val NOTIFICATION_ID = 1
 
         @Volatile
         var lastStatus: String = "未启动"
+            private set
+
+        @Volatile
+        var isBusy: Boolean = false
             private set
 
         var statusListener: ((String) -> Unit)? = null
@@ -33,87 +41,109 @@ class ProxyService : Service() {
         }
     }
 
-    private val job = Job()
+    private data class Command(val action: String, val startId: Int)
+    private val job = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + job)
+    private val commands = Channel<Command>(Channel.UNLIMITED)
+    @Volatile private var latestConnectionId = 0
+    @Volatile private var desiredConnected = false
+    private var pendingCommands = 0
+    private var latestStartId = 0
 
     override fun onCreate() {
         super.onCreate()
         createChannel()
-    }
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, buildNotification("运行中"))
-
-        when (intent?.action) {
-            ACTION_STOP -> {
-                scope.launch {
-                    ProxyManager.stop(applicationContext)
-                    updateStatus("已关闭")
-                    @Suppress("DEPRECATION")
-                    stopForeground(true)
-                    stopSelf()
-                }
-            }
-            ACTION_IMPORT -> {
-                val url = SettingsStore.getSubscriptionUrl(applicationContext)
-                if (url.isNullOrBlank()) {
-                    updateStatus("尚未设置订阅地址")
-                    if (!ProxyManager.isRunning()) {
-                        @Suppress("DEPRECATION")
-                        stopForeground(true)
-                        stopSelf()
-                    }
-                } else {
-                    scope.launch {
-                        try {
-                            ProxyManager.importConfig(applicationContext, url) { status ->
-                                updateStatus(status)
-                                updateNotification(status)
-                            }
-                            if (!ProxyManager.isRunning()) {
-                                @Suppress("DEPRECATION")
-                                stopForeground(true)
-                                stopSelf()
-                            }
-                        } catch (e: Exception) {
-                            updateStatus("导入失败: ${e.message}")
-                            if (!ProxyManager.isRunning()) {
-                                @Suppress("DEPRECATION")
-                                stopForeground(true)
-                                stopSelf()
-                            }
-                        }
+        scope.launch {
+            for (command in commands) {
+                fun report(text: String) {
+                    if (command.action == ACTION_STOP || latestConnectionId <= command.startId) {
+                        updateStatus(text)
+                        updateNotification(text)
                     }
                 }
-            }
-            else -> {
-                scope.launch {
-                    try {
-                        ProxyManager.start(applicationContext) { status ->
-                            updateStatus(status)
-                            updateNotification(status)
+                try {
+                    when (command.action) {
+                        ACTION_START -> if (command.startId == latestConnectionId) {
+                            if (!ProxyManager.isRunning()) ProxyManager.stop(applicationContext)
+                            ProxyManager.start(applicationContext,
+                                shouldConnect = { desiredConnected && command.startId == latestConnectionId },
+                                onStatus = ::report)
+                            if (desiredConnected && command.startId == latestConnectionId) report("已开启")
                         }
-                        // 恢复上次选择的节点（如果之前选过）
-                        SettingsStore.getSelectedNode(applicationContext)?.let { node ->
-                            ProxyManager.listNodes()?.let { (group, _) ->
-                                ProxyManager.selectNode(group, node)
-                            }
+                        ACTION_STOP -> {
+                            ProxyManager.stop(applicationContext)
+                            report("已关闭")
                         }
-                    } catch (e: Exception) {
-                        updateStatus("启动失败: ${e.message}")
-                        @Suppress("DEPRECATION")
-                        stopForeground(true)
-                        stopSelf()
+                        ACTION_RECOVER -> if (!ProxyManager.isRunning()) {
+                            ProxyManager.stop(applicationContext)
+                            report("已关闭")
+                        }
+                        ACTION_IMPORT -> {
+                            val url = SettingsStore.getSubscriptionUrl(applicationContext)
+                            require(!url.isNullOrBlank()) { "尚未设置订阅地址" }
+                            ProxyManager.importConfig(applicationContext, url, ::report)
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (command.action == ACTION_START && command.startId == latestConnectionId) {
+                        desiredConnected = false
+                        SettingsStore.setConnectionRequested(applicationContext, false)
+                    }
+                    report("操作失败：${e.message}")
+                } finally {
+                    withContext(Dispatchers.Main) {
+                        pendingCommands--
+                        isBusy = pendingCommands > 0
+                        updateStatus(lastStatus)
+                        if (!isBusy && !ProxyManager.isRunning() && !SystemProxy.hasLocalSettings(applicationContext)) {
+                            @Suppress("DEPRECATION")
+                            stopForeground(true)
+                            stopSelfResult(latestStartId)
+                        }
                     }
                 }
             }
         }
+    }
 
-        return START_NOT_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForeground(NOTIFICATION_ID, buildNotification(lastStatus))
+        val action = intent?.action ?: if (SettingsStore.wasConnected(applicationContext)) ACTION_START else ACTION_RECOVER
+        latestStartId = startId
+        if (action == ACTION_START || action == ACTION_STOP) {
+            latestConnectionId = startId
+            desiredConnected = action == ACTION_START
+            SettingsStore.setConnectionRequested(applicationContext, desiredConnected)
+        }
+        if (action == ACTION_STOP) {
+            updateStatus("正在断开并恢复系统网络...")
+            // 订阅下载可能耗时；立即通知系统解除代理，不等下载队列完成。
+            try {
+                if (SystemProxy.hasLocalSettings(applicationContext)) SystemProxy.write(applicationContext, false)
+            } catch (e: Exception) {
+                updateStatus("正在重试解除代理：${e.message}")
+            }
+        }
+        pendingCommands++
+        isBusy = true
+        commands.trySend(Command(action, startId))
+        updateStatus(lastStatus)
+        // 正常断开会 stopSelf；系统回收进程后需重建服务，不能留下指向死端口的代理。
+        return START_STICKY
     }
 
     override fun onDestroy() {
+        desiredConnected = false
+        commands.close()
         job.cancel()
+        try {
+            ProxyManager.onServiceDestroyed(applicationContext)
+        } catch (e: Exception) {
+            updateStatus("恢复系统网络失败：${e.message}")
+        }
+        isBusy = false
         super.onDestroy()
     }
 

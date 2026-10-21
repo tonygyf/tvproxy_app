@@ -51,6 +51,12 @@ func patchExternalController(cfg *config.RawConfig, _ string) error {
 func patchGeneral(cfg *config.RawConfig, profileDir string) error {
 	cfg.Interface = ""
 	cfg.RoutingMark = 0
+	// TV Proxy owns the loopback HTTP listener; subscription ports can collide with it.
+	cfg.Port = 0
+	cfg.SocksPort = 0
+	cfg.MixedPort = 0
+	cfg.RedirPort = 0
+	cfg.TProxyPort = 0
 	if cfg.ExternalController != "" || cfg.ExternalControllerTLS != "" {
 		cfg.ExternalUI = profileDir + "/ui"
 	}
@@ -92,17 +98,8 @@ func patchTun(cfg *config.RawConfig, _ string) error {
 }
 
 func patchListeners(cfg *config.RawConfig, _ string) error {
-	newListeners := make([]map[string]any, 0, len(cfg.Listeners))
-	for _, mapping := range cfg.Listeners {
-		if proxyType, existType := mapping["type"].(string); existType {
-			switch proxyType {
-			case "tproxy", "redir", "tun":
-				continue // remove those listeners which is not supported
-			}
-		}
-		newListeners = append(newListeners, mapping)
-	}
-	cfg.Listeners = newListeners
+	// Additional subscription listeners would survive the app's disconnect action.
+	cfg.Listeners = nil
 	return nil
 }
 

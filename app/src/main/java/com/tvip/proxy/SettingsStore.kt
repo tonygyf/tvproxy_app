@@ -7,6 +7,7 @@ object SettingsStore {
     private const val KEY_SUB_URL = "subscription_url"
     private const val KEY_NODE_NAME = "selected_node"
     private const val KEY_AUTO_START = "auto_start_enabled"
+    private const val KEY_CONNECTION_REQUESTED = "connection_requested"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -31,5 +32,13 @@ object SettingsStore {
 
     fun setAutoStartEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_AUTO_START, enabled).apply()
+    }
+
+    fun wasConnected(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CONNECTION_REQUESTED, false)
+
+    fun setConnectionRequested(context: Context, enabled: Boolean) {
+        // 开关状态必须在系统杀掉进程前落盘，避免重启后又自动连接。
+        prefs(context).edit().putBoolean(KEY_CONNECTION_REQUESTED, enabled).commit()
     }
 }

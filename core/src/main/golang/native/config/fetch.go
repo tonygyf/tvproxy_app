@@ -44,6 +44,10 @@ func openUrl(ctx context.Context, url string) (io.ReadCloser, fetchHeader, error
 	if err != nil {
 		return nil, fetchHeader{}, err
 	}
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		response.Body.Close()
+		return nil, fetchHeader{}, fmt.Errorf("subscription server returned HTTP %d", response.StatusCode)
+	}
 
 	return response.Body, fetchHeader{
 		SubscriptionUserInfo:  response.Header.Get("subscription-userinfo"),
@@ -155,8 +159,14 @@ func FetchAndValid(
 	reportStatus func(string),
 ) error {
 	configPath := P.Join(path, "config.yaml")
+	pendingPath := configPath + ".pending"
+	needsFetch := force
+	if _, err := os.Stat(configPath); os.IsNotExist(err) {
+		needsFetch = true
+	}
 
-	if _, err := os.Stat(configPath); os.IsNotExist(err) || force {
+	if needsFetch {
+		defer os.Remove(pendingPath)
 		url, err := U.Parse(url)
 		if err != nil {
 			return err
@@ -171,7 +181,7 @@ func FetchAndValid(
 
 		reportStatus(string(bytes))
 
-		header, err := fetch(url, configPath)
+		header, err := fetch(url, pendingPath)
 		if err != nil {
 			return err
 		}
@@ -181,7 +191,11 @@ func FetchAndValid(
 
 	defer runtime.GC()
 
-	rawCfg, err := UnmarshalAndPatch(path)
+	validationPath := configPath
+	if needsFetch {
+		validationPath = pendingPath
+	}
+	rawCfg, err := unmarshalAndPatchFile(validationPath, path)
 	if err != nil {
 		return err
 	}
@@ -253,6 +267,9 @@ func FetchAndValid(
 	}
 
 	destroyProviders(cfg)
+	if needsFetch {
+		return os.Rename(pendingPath, configPath)
+	}
 
 	return nil
 }

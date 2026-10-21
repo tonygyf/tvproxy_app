@@ -1,6 +1,7 @@
 package com.tvip.proxy
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.provider.Settings
 import org.json.JSONObject
 import java.io.IOException
@@ -21,7 +22,8 @@ object NetworkDiagnostics {
     data class Endpoint(
         val name: String,
         val url: String,
-        val expectedCodes: Set<Int> = setOf(200, 204, 301, 302)
+        val expectedCodes: Set<Int> = setOf(200, 204, 301, 302),
+        val direct: Boolean = false
     )
 
     data class ProxySnapshot(
@@ -97,7 +99,7 @@ object NetworkDiagnostics {
         Endpoint("Bilibili", "https://www.bilibili.com/favicon.ico"),
         Endpoint("微信", "https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico"),
         Endpoint("淘宝", "https://www.taobao.com/favicon.ico")
-    )
+    ).map { it.copy(direct = true) }
 
     val foreignEndpoints = listOf(
         Endpoint("GitHub", "https://github.com/favicon.ico"),
@@ -116,8 +118,10 @@ object NetworkDiagnostics {
             Settings.Global.getString(resolver, "global_http_proxy_exclusion_list").orEmpty()
         val pacUrl = Settings.Global.getString(resolver, "global_proxy_pac_url").orEmpty()
 
-        val parsedHost = globalHost.ifBlank { httpProxy.substringBefore(':', "") }
-        val parsedPort = globalPort.toIntOrNull() ?: httpProxy.substringAfter(':', "").toIntOrNull()
+        // 使用系统内存中的有效代理，避免设置表已清空却误报恢复成功。
+        val effectiveProxy = context.getSystemService(ConnectivityManager::class.java).defaultProxy
+        val parsedHost = effectiveProxy?.host.orEmpty()
+        val parsedPort = effectiveProxy?.port
         val enabled = parsedHost.isNotBlank() && parsedPort != null && parsedPort > 0
 
         return ProxySnapshot(
@@ -137,8 +141,7 @@ object NetworkDiagnostics {
         return try {
             connection = openConnection(
                 context,
-                "https://www.cloudflare.com/cdn-cgi/trace",
-                compactResponse = false
+                "https://www.cloudflare.com/cdn-cgi/trace"
             )
             val code = connection.responseCode
             if (code !in 200..299) return null
@@ -168,55 +171,29 @@ object NetworkDiagnostics {
         }
     }
 
-    fun fetchGeoInfo(context: Context, preferredIp: String? = null): GeoInfo? {
-        val byteInfo = fetchByteDanceGeo(context)
-        val ipApiInfo = fetchIpApiGeo(context)
-        val myIpInfo = fetchMyIpGeo(context)
-
-        val ip = firstNonBlank(preferredIp, ipApiInfo?.ip, myIpInfo?.ip, byteInfo?.ip)
-        if (ip.isBlank()) return null
-
-        val countryCode = firstNonBlank(
-            ipApiInfo?.countryCode,
-            myIpInfo?.countryCode,
-            if (byteInfo?.country == "中国") "CN" else ""
-        )
-        val countryName = firstNonBlank(
-            ipApiInfo?.countryName,
-            myIpInfo?.countryName,
-            countryName(countryCode),
-            byteInfo?.country
-        )
-        val region = firstNonBlank(byteInfo?.region, ipApiInfo?.region)
-        val city = firstNonBlank(byteInfo?.city, ipApiInfo?.city)
-        val isp = firstNonBlank(byteInfo?.isp, ipApiInfo?.isp)
-        val asn = firstNonBlank(ipApiInfo?.asn, myIpInfo?.asn)
-        val source = buildString {
-            if (byteInfo != null) append("字节")
-            if (ipApiInfo != null) append(if (isNotEmpty()) "+ip-api" else "ip-api")
-            if (myIpInfo != null && ipApiInfo == null) append(if (isNotEmpty()) "+myip" else "myip")
-        }.ifBlank { "未知" }
-
-        return GeoInfo(
-            ip = ip,
-            countryCode = countryCode,
-            countryName = countryName,
-            region = region,
-            city = city,
-            isp = isp,
-            asn = asn,
-            source = source
-        )
+    fun fetchGeoInfo(context: Context, direct: Boolean = false): GeoInfo? {
+        if (direct) {
+            fetchByteDanceGeo(context)?.takeIf { it.ip.isNotBlank() }?.let { info ->
+                val code = if (info.country == "中国") "CN" else ""
+                return GeoInfo(info.ip, code, info.country, info.region, info.city, info.isp, "", "字节")
+            }
+        }
+        fetchIpApiGeo(context, direct)?.takeIf { it.ip.isNotBlank() }?.let { info ->
+            return GeoInfo(info.ip, info.countryCode, info.countryName, info.region, info.city, info.isp, info.asn, "ip-api")
+        }
+        return fetchMyIpGeo(context, direct)?.takeIf { it.ip.isNotBlank() }?.let { info ->
+            GeoInfo(info.ip, info.countryCode, info.countryName, "", "", "", info.asn, "myip")
+        }
     }
 
     fun testEndpoint(context: Context, endpoint: Endpoint): ProbeResult {
         var connection: HttpURLConnection? = null
         val startedAt = System.currentTimeMillis()
         return try {
-            connection = openConnection(context, endpoint.url, compactResponse = true)
+            connection = openConnection(context, endpoint.url, direct = endpoint.direct)
             val code = connection.responseCode
             val latency = System.currentTimeMillis() - startedAt
-            val status = if (code in 200..399 || code in endpoint.expectedCodes) {
+            val status = if (code in endpoint.expectedCodes) {
                 ProbeStatus.SUCCESS
             } else {
                 ProbeStatus.HTTP_ERROR
@@ -228,7 +205,7 @@ object NetworkDiagnostics {
                 status = status,
                 latencyMs = latency,
                 httpCode = code,
-                detail = if (status == ProbeStatus.SUCCESS) "HTTP $code" else "HTTP $code",
+                detail = "HTTP $code",
                 lastUpdated = System.currentTimeMillis()
             )
         } catch (e: Exception) {
@@ -250,10 +227,10 @@ object NetworkDiagnostics {
     private fun openConnection(
         context: Context,
         rawUrl: String,
-        compactResponse: Boolean
+        direct: Boolean = false
     ): HttpURLConnection {
         val url = URL(withCacheBuster(rawUrl))
-        val proxy = readProxySnapshot(context).toJavaProxy()
+        val proxy = if (direct) Proxy.NO_PROXY else readProxySnapshot(context).toJavaProxy()
         return (url.openConnection(proxy) as HttpURLConnection).apply {
             connectTimeout = 4000
             readTimeout = 4000
@@ -266,9 +243,7 @@ object NetworkDiagnostics {
             setRequestProperty("Expires", "0")
             setRequestProperty("Connection", "close")
             setRequestProperty("Accept-Encoding", "identity")
-            if (compactResponse) {
-                setRequestProperty("Range", "bytes=0-0")
-            }
+
             setRequestProperty("User-Agent", "tvproxy-diagnostics/1.0")
         }
     }
@@ -301,7 +276,7 @@ object NetworkDiagnostics {
             connection = openConnection(
                 context,
                 "https://lf3-zone-xg.byte-tos.com/obj/ies-hotsoon-draft/api/get_ip.json",
-                compactResponse = false
+                direct = true
             )
             if (connection.responseCode !in 200..299) return null
             val json = connection.inputStream.bufferedReader().use { it.readText() }
@@ -320,13 +295,13 @@ object NetworkDiagnostics {
         }
     }
 
-    private fun fetchIpApiGeo(context: Context): IpApiGeoInfo? {
+    private fun fetchIpApiGeo(context: Context, direct: Boolean): IpApiGeoInfo? {
         var connection: HttpURLConnection? = null
         return try {
             connection = openConnection(
                 context,
                 "http://ip-api.com/json/?lang=zh-CN",
-                compactResponse = false
+                direct = direct
             )
             if (connection.responseCode !in 200..299) return null
             val json = connection.inputStream.bufferedReader().use { it.readText() }
@@ -348,13 +323,13 @@ object NetworkDiagnostics {
         }
     }
 
-    private fun fetchMyIpGeo(context: Context): MyIpGeoInfo? {
+    private fun fetchMyIpGeo(context: Context, direct: Boolean): MyIpGeoInfo? {
         var connection: HttpURLConnection? = null
         return try {
             connection = openConnection(
                 context,
                 "https://api.myip.com",
-                compactResponse = false
+                direct = direct
             )
             if (connection.responseCode !in 200..299) return null
             val json = connection.inputStream.bufferedReader().use { it.readText() }

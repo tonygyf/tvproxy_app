@@ -1,17 +1,17 @@
 package com.tvip.proxy
 
-import android.app.ActivityManager
 import android.content.Context
-import android.content.pm.ApplicationInfo
-import android.provider.Settings
 import com.github.kr328.clash.core.Clash
 import com.github.kr328.clash.core.model.Proxy
 import com.github.kr328.clash.core.model.ProxySort
 import java.io.File
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 object ProxyManager {
 
-    const val LOCAL_PORT = 7890
+    const val LOCAL_PORT = SystemProxy.PORT
 
     @Volatile
     private var httpStarted = false
@@ -25,61 +25,81 @@ object ProxyManager {
     suspend fun importConfig(context: Context, subscriptionUrl: String, onStatus: (String) -> Unit) {
         onStatus("正在拉取订阅...")
         Clash.fetchAndValid(configFile(context), subscriptionUrl, true) { status ->
-            onStatus("拉取中: ${status.action}")
+            onStatus(when (status.action.toString()) {
+                "FetchConfiguration" -> "正在下载订阅配置..."
+                "FetchProviders" -> "正在下载规则和节点资源..."
+                "Verifying" -> "正在验证订阅配置..."
+                "SubscriptionInfo" -> "正在读取订阅信息..."
+                else -> "正在处理订阅资源..."
+            })
         }.await()
-        onStatus("拉取成功，节点已更新")
+        onStatus(if (httpStarted) "订阅已保存，重新连接后使用新配置" else "订阅已保存，连接后使用新配置")
     }
 
-    /**
-     * 加载配置 -> 启动本地HTTP代理 -> 写入系统全局代理
-     * 任何一步失败，都会自动清空系统代理设置（安全网），不让电视被卡死在无效代理上。
-     * 这是个挂起函数，请在协程里调用（比如 ProxyService 里的 CoroutineScope）。
-     */
-    suspend fun start(context: Context, onStatus: (String) -> Unit) {
+    suspend fun start(context: Context, shouldConnect: () -> Boolean, onStatus: (String) -> Unit) {
+        if (httpStarted) return
         try {
             val file = configFile(context)
-            if (!file.exists()) {
-                throw IllegalStateException("未找到配置，请先导入节点信息")
-            }
+            check(file.resolve("config.yaml").isFile) { "未找到配置，请先导入节点信息" }
 
             onStatus("正在加载配置...")
             Clash.load(file).await()
+            if (!shouldConnect()) return
 
             onStatus("正在启动本地代理...")
-            val error = Clash.startHttp("127.0.0.1:$LOCAL_PORT")
-            if (error != null) {
-                throw IllegalStateException("内核启动本地代理失败: $error")
+            // JNI 返回监听地址，null 才表示失败。
+            checkNotNull(Clash.startHttp("${SystemProxy.HOST}:$LOCAL_PORT")) {
+                "内核无法监听本地端口 $LOCAL_PORT"
             }
             httpStarted = true
+            if (!shouldConnect()) {
+                stop(context)
+                return
+            }
+            SettingsStore.getSelectedNode(context)?.let { node ->
+                listNodes()?.let { (group, nodes) ->
+                    if (nodes.any { it.name == node }) selectNode(group, node)
+                }
+            }
 
             onStatus("正在写入系统代理设置...")
-            setSystemProxy(context, "127.0.0.1", LOCAL_PORT)
-
-            onStatus("已开启")
+            SystemProxy.write(context, true)
+            SystemProxy.awaitApplied(context, true)
+            if (!shouldConnect()) stop(context)
         } catch (e: Exception) {
-            // 安全网：任何一步出错，立刻清掉系统代理，让电视至少能直连，
-            // 不会因为代理指向一个没有东西在监听的端口而彻底断网。
-            onStatus("出错了: ${e.message}，已自动清除系统代理设置以保证电视能直连")
-            stop(context)
+            withContext(NonCancellable) {
+                try {
+                    stop(context)
+                } catch (cleanup: Exception) {
+                    if (e is CancellationException) throw e
+                    throw IllegalStateException("${e.message}；恢复直连失败：${cleanup.message}", e)
+                }
+            }
             throw e
         }
     }
 
-    fun stop(context: Context) {
-        // 最优先：不管内核那边接下来会不会出问题，先把系统代理设置清掉，
-        // 这样哪怕后面 stopHttp() 崩了，也只是这一次没关成功，
-        // 不会出现全电视所有App都没网这种大范围故障。
-        clearSystemProxy(context)
-        if (httpStarted) {
-            try {
-                Clash.stopHttp()
-            } catch (_: Exception) {
-                // 内核本来就没起来也没关系，继续往下清系统设置
-            }
-            httpStarted = false
+    suspend fun stop(context: Context) {
+        if (SystemProxy.hasLocalSettings(context)) {
+            SystemProxy.write(context, false)
+            SystemProxy.awaitApplied(context, false)
         }
-        clearSystemProxy(context)
-        killCachedAppProcesses(context)
+        if (httpStarted) {
+            Clash.stopHttp()
+            httpStarted = false
+            // 只关闭监听不会断开已经建立的 CONNECT 隧道。
+            Clash.reset()
+        }
+    }
+
+    // 服务销毁回调不能挂起，先请求系统解除本应用代理，再释放监听。
+    fun onServiceDestroyed(context: Context) {
+        if (SystemProxy.hasLocalSettings(context)) SystemProxy.write(context, false)
+        if (httpStarted) {
+            Clash.stopHttp()
+            httpStarted = false
+            Clash.reset()
+        }
     }
 
     fun isRunning(): Boolean = httpStarted
@@ -143,49 +163,4 @@ object ProxyManager {
         return success
     }
 
-    fun setSystemProxy(context: Context, host: String, port: Int) {
-        val resolver = context.contentResolver
-        Settings.Global.putString(resolver, Settings.Global.HTTP_PROXY, "$host:$port")
-        Settings.Global.putString(resolver, "global_http_proxy_host", host)
-        Settings.Global.putString(resolver, "global_http_proxy_port", port.toString())
-        Settings.Global.putString(resolver, "global_http_proxy_exclusion_list", "")
-        Settings.Global.putString(resolver, "global_proxy_pac_url", "")
-    }
-
-    fun clearSystemProxy(context: Context) {
-        val resolver = context.contentResolver
-        try {
-            Settings.Global.putString(resolver, Settings.Global.HTTP_PROXY, null)
-            Settings.Global.putString(resolver, "global_http_proxy_host", null)
-            Settings.Global.putString(resolver, "global_http_proxy_port", null)
-            Settings.Global.putString(resolver, "global_http_proxy_exclusion_list", null)
-            Settings.Global.putString(resolver, "global_proxy_pac_url", null)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-    /**
-     * 关代理时顺手清一遍后台App进程，效果等价于"重启"——
-     * 因为系统的 PROXY_CHANGE_ACTION 广播只有系统自己能发，
-     * 我们的App没权限通知其他App"代理变了"，
-     * 只能靠让它们的进程重新拉起，才会重新读取当前真实的代理状态。
-     */
-    private fun killCachedAppProcesses(context: Context) {
-        try {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            val pm = context.packageManager
-            for (appInfo in pm.getInstalledApplications(0)) {
-                if (appInfo.packageName == context.packageName) continue
-                // 跳过没被改过的系统原生App，避免误杀系统关键进程
-                val isUntouchedSystemApp =
-                    (appInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0) &&
-                            (appInfo.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP == 0)
-                if (isUntouchedSystemApp) continue
-
-                am.killBackgroundProcesses(appInfo.packageName)
-            }
-        } catch (e: Exception) {
-            // 清理失败不影响主流程，代理设置本身已经清除干净了
-        }
-    }
 }
