@@ -1,0 +1,22 @@
+name: Feature request / 功能建议
+description: Explain a concrete TV workflow need / 说明具体电视使用需求
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: User problem / 使用问题
+      description: Which TV workflow is difficult today? Include remote-control constraints where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired behavior / 期望行为
+      description: Describe the user-visible result, alternatives, and how success could be checked.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Relevant device or firmware / 相关设备或固件

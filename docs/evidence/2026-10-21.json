@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-10-21",
+  "timezone": "Asia/Shanghai",
+  "repository": "https://github.com/tonygyf/tvproxy_app",
+  "source": {
+    "inspected_head": "58d36ac0297c6f29d49ad01bcefc6f6a5fee6ca4",
+    "remote_tracking_main": "58d36ac0297c6f29d49ad01bcefc6f6a5fee6ca4",
+    "tag_v1_0_commit": "a23a5d37ac4a112b5ad6c2b646c96bca9052401e",
+    "native_header_version": "main_718528c_261021",
+    "documentation_status_at_capture": "Prepared as uncommitted working-tree documentation; no production source changes in this pass."
+  },
+  "verification": {
+    "record_origin": "Implementation-session commands and .trae/项目检查与修复-2026-10-21.md; existing artifacts inspected during documentation pass.",
+    "recorded_builds": [
+      ":app:compileAlphaDebugKotlin",
+      ":app:assembleAlphaDebug",
+      ":app:assembleAlphaDebugAndroidTest",
+      ":app:lintAlphaDebug"
+    ],
+    "rebuilt_in_documentation_pass": false,
+    "lint": {
+      "errors": 0,
+      "warnings": 109,
+      "report": {
+        "path": "app/build/reports/lint-results-alphaDebug.xml",
+        "bytes": 128222,
+        "sha256": "b634d50e7bc08dc1083f5a4e68ddb9c922c6c6af96ce54ac5608810c703fae7e"
+      }
+    },
+    "instrumentation": {
+      "defined_test_count": 7,
+      "tests": [
+        "disconnectUpdatesSystemProxyAndClosesListener",
+        "cancelledStartupDoesNotInstallProxy",
+        "abandonedLocalProxyIsRecoveredWithoutStartingCore",
+        "disconnectDoesNotEraseAnotherProxy",
+        "disconnectClosesEstablishedConnectTunnel",
+        "rapidStartThenStopDoesNotReconnect",
+        "rejectedSubscriptionKeepsPreviousConfiguration"
+      ],
+      "test_apk_present": true,
+      "executed_in_recorded_session": false
+    },
+    "device_acceptance": {
+      "xiaomi_launcher_recovery": "pending",
+      "dpad_and_visual_acceptance": "pending",
+      "device_matrix": "docs/COMPATIBILITY.md"
+    },
+    "emulator_attempt": {
+      "android_api": 36,
+      "exit_code_hex": "0xC0000135",
+      "result": "Windows runtime/DLL startup failure; no tests executed; temporary AVD removed"
+    }
+  },
+  "local_debug_artifacts": [
+    {
+      "path": "app/build/outputs/apk/alpha/debug/app-alpha-arm64-v8a-debug.apk",
+      "bytes": 62659671,
+      "sha256": "2ce240f64f0b79b4a792f6253f6337f95b7b6761f1ee8f107a8a57ce0ae01cde"
+    },
+    {
+      "path": "app/build/outputs/apk/alpha/debug/app-alpha-armeabi-v7a-debug.apk",
+      "bytes": 59424535,
+      "sha256": "b5a4110a9c55f3b2914ab66bba5e67950cfc337987bbe339011c627a29826f96"
+    },
+    {
+      "path": "app/build/outputs/apk/alpha/debug/app-alpha-x86-debug.apk",
+      "bytes": 60212359,
+      "sha256": "ff3708f6a68fc00d75fdfa5c0da4bb4af1edb3a3eb19cfdf7634cbaed3dc85ca"
+    },
+    {
+      "path": "app/build/outputs/apk/alpha/debug/app-alpha-x86_64-debug.apk",
+      "bytes": 66964273,
+      "sha256": "9221cd32fda030da324b0abc3ece4cc4ad105cb6ce134ae2e418087bb69a40e5"
+    }
+  ],
+  "artifact_provenance": "Digests identify inspected local files. Builds predate inspected source commit; native header references preceding commit 718528c. Exact clean-commit binary reproducibility was not established.",
+  "bundled_geo_assets": [
+    {
+      "path": "app/src/main/assets/geoip.metadb",
+      "bytes": 8632071,
+      "sha256": "73820c2e28f6e3d926c64a045b4049a7bbf154ef48587a8683c7a206850248ca"
+    },
+    {
+      "path": "app/src/main/assets/geosite.dat",
+      "bytes": 4247789,
+      "sha256": "117476a0efda26c218fa44aba779221c58a55f1ccccc7908fc5a08e20ab5ab7d"
+    }
+  ],
+  "published_release": {
+    "metadata_source": "https://api.github.com/repos/tonygyf/tvproxy_app/releases/tags/v1.0",
+    "tag": "v1.0",
+    "published_at_utc": "2026-08-20T11:00:50Z",
+    "url": "https://github.com/tonygyf/tvproxy_app/releases/tag/v1.0",
+    "published_asset_abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "historical_assets_independently_downloaded_in_this_pass": false,
+    "assets_digest_origin": "GitHub API metadata; see docs/RELEASES.md"
+  },
+  "github_issues_snapshot": {
+    "source": "https://api.github.com/repos/tonygyf/tvproxy_app/issues?state=all&per_page=100",
+    "returned_count": 0,
+    "local_ledger_ids_are_github_issue_numbers": false
+  },
+  "configuration_review": {
+    "tracked_file": "sub",
+    "credential_style_field_occurrences": 8,
+    "field_values_exported": false,
+    "credential_validity_assessed": false,
+    "status": "Maintainer review required; exclude raw configuration from review attachments."
+  }
+}

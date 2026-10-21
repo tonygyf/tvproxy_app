@@ -1,0 +1,22 @@
+TV Proxy
+Copyright (c) 2026 tonygyf and contributors, for their respective contributions.
+Project: https://github.com/tonygyf/tvproxy_app
+
+TV Proxy is distributed as a combined application under GNU General Public
+License version 3. The complete license text is provided in LICENSE.
+
+This project incorporates Android bridge and shared code derived from
+ClashMetaForAndroid / the Clash for Android lineage, and an embedded Mihomo
+core. Copyright in those works remains with their original authors and
+contributors. This notice does not claim ownership of upstream code.
+
+Third-party code, development skills, assets, and data retain their applicable
+licenses and notices. See THIRD_PARTY_NOTICES.md for component attribution,
+license locations, and the current status of bundled data provenance.
+
+No endorsement by Xiaomi, Google, MetaCubeX, OpenAI, or other named services
+is implied. Product names identify environments or external services.
+
+中文说明：TV Proxy 完整应用采用 GNU GPL 第 3 版。原创贡献署名不替代上游
+作者版权；第三方材料保留各自许可。组件来源与数据来源记录见
+THIRD_PARTY_NOTICES.md。

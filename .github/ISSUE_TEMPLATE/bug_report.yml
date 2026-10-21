@@ -1,0 +1,49 @@
+name: Bug report / 问题反馈
+description: Report a reproducible TV Proxy problem / 反馈可复现问题
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include subscription URLs, passwords, UUIDs, tokens, node addresses, or full configurations.
+        请勿提交订阅链接、密码、UUID、令牌、节点地址或完整配置。日志不是必填项。
+  - type: input
+    id: app_revision
+    attributes:
+      label: App version / tag / commit and APK ABI
+      description: 应用版本或提交，以及安装包架构
+    validations:
+      required: true
+  - type: textarea
+    id: device
+    attributes:
+      label: Device and firmware / 设备及固件
+      description: TV model, Android version, firmware build, and ABI if known. Do not include serial numbers.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area / 问题范围
+      options:
+        - Disconnect or launcher recovery / 断开与桌面恢复
+        - Connection or node selection / 连接或节点切换
+        - Subscription or Geo resource / 订阅或 Geo 资源
+        - Remote focus or scrolling / 遥控器焦点或滚动
+        - Diagnostics or images / 诊断或图片
+        - Build or installation / 构建或安装
+        - Other / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result, actual result / 步骤、预期与实际结果
+      description: Include whether other apps recover without a network reset or reboot if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional sanitized evidence / 可选脱敏证据
+      description: A small error excerpt or redacted screenshot is enough. Do not upload a complete subscription.
