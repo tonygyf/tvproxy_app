@@ -1,0 +1,25 @@
+#!/bin/sh
+# Check remote version tags as a release-freshness hint. A tag alone is not proof of a published Release.
+set -eu
+remote_url=$2
+remote_tags=$(git ls-remote --sort=-version:refname --refs --tags "$remote_url" 'refs/tags/v[0-9]*' 2>/dev/null || true)
+latest=$(printf '%s\n' "$remote_tags" | sed -nE 's/^[0-9a-f]+[[:space:]]+refs\/tags\/(v[0-9][0-9A-Za-z.+-]*)$/\1/p' | head -n 1)
+while read -r local_ref local_oid remote_ref remote_oid; do
+  case "$remote_ref" in
+    refs/heads/main|refs/tags/v[0-9]*)
+      case "$local_oid" in 0000000000000000000000000000000000000000) continue;; esac
+      readme=$(git show "$local_oid:README.md" 2>/dev/null || true)
+      documented=$(printf '%s\n' "$readme" | sed -nE 's/^<!-- tvproxy-release: (v[0-9][0-9A-Za-z.+-]*) -->$/\1/p')
+      if [ -n "$latest" ] && [ "$latest" != "$documented" ]; then
+        printf '%s\n' "TV Proxy docs check: remote latest version tag is $latest; README documents ${documented:-no release}. Check GitHub Releases and update both READMEs if necessary." >&2
+      fi
+      case "$remote_ref" in
+        refs/tags/v[0-9]*)
+          newtag=${remote_ref#refs/tags/}
+          if [ "$newtag" != "$documented" ]; then
+            printf '%s\n' "TV Proxy docs check: pushing $newtag but README documents ${documented:-no release}; review publication docs." >&2
+          fi;;
+      esac;;
+  esac
+done
+exit 0

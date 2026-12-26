@@ -14,3 +14,5 @@
 - https://github.com/6Kmfi6HP/avoid-overkill/tree/main/skills/avoid-overkill
 - https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me
 - https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling
+
+- 提交前启用 repo 自带的 Git hook： git config core.hooksPath .githooks 。修改 UI 时用模拟节点更新对应 README 截图，版本变更同步中英文 README 和发行说明；发布后立即同步公开 Release 链接和发行台账。详见 docs/README_MAINTENANCE.md。

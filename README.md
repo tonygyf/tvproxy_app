@@ -9,14 +9,16 @@
 <p align="center">
   <a href="docs/COMPATIBILITY.md"><img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84" alt="Android 7.0+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="GPLv3" /></a>
-  <a href="https://github.com/tonygyf/tvproxy_app/releases/tag/v1.0"><img src="https://img.shields.io/badge/published-v1.0-526D82" alt="Published v1.0" /></a>
+  <a href="https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/preview-v1.1.0-526D82" alt="Preview v1.1.0" /></a>
 </p>
 
 TV Proxy 为小米 Android TV 等需要直接管理系统 HTTP 代理的设备提供订阅导入、节点切换、连接控制和网络诊断。应用在电视本机启动回环 HTTP 代理，通过一次性 ADB 授权写入系统全局代理，提供可用遥控器完成的操作流程。
 
 项目针对维护者的小米电视开发场景：目标设备没有可用的 `VpnService` 路径。此约束不代表所有小米或 Android TV 设备都缺少该服务。实际流量覆盖范围取决于各 App 是否遵循系统 HTTP 代理。
 
-**项目状态（2026-11-30）**　公开发布版本为 `v1.0`。本地待发布版本增加电视首页、三套主题、连接前节点实测与独立网络详情。小米桌面及第三方 App 的断开恢复仍待目标电视验收。[审阅证据](docs/REVIEW_EVIDENCE.md)
+**项目状态（2026-12-26）**　[v1.1.0 预发布](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0) 已上线，版本号 1.1.0 / versionCode 3，包含新界面、三套主题、连接前节点实测与网络摘要。模拟器 8/8 回归通过；小米电视真机仍待验收。
+<!-- tvproxy-source-version: 1.1.0 / 3 -->
+<!-- tvproxy-release: v1.1.0 -->
 
 ## 导航
 
@@ -37,11 +39,13 @@ TV Proxy 为小米 Android TV 等需要直接管理系统 HTTP 代理的设备�
 - **更新保留可用配置：** 新订阅先下载并验证，通过后替换正式配置；失败不覆盖原配置。
 - **区分检测结果：** 国内直连、代理出口、Cloudflare Trace 和逐站点探测分别展示；图片下载不作为订阅成功的前提。
 
-以上包含尚未发行的实现。历史发行包的范围见 [Release 记录](docs/RELEASES.md)。
+以上为 v1.1.0 预发布功能。发行及验证范围见 [Release 记录](docs/RELEASES.md)。
 
-![暖色主题的首页与测速结果](docs/evidence/2026-11-30-tv-dashboard.png)
+![v1.1.0 电视代理首页：暖色主题](docs/evidence/latest-tv-dashboard.png)
 
-*1080p 模拟器截图，12 个测试节点中一屏完整显示 8 个。*
+*Android 1080p 模拟器实际截图，使用 12 个模拟节点；当前节点与遥控器焦点独立显示。并非真机网络实测。*
+
+[浅色主题](docs/evidence/latest-tv-light.png) · [柔紫主题](docs/evidence/latest-tv-violet.png)
 
 ## 功能与交互
 
@@ -65,15 +69,16 @@ TV Proxy 为小米 Android TV 等需要直接管理系统 HTTP 代理的设备�
 
 ### 1. 选择安装包
 
-公开发行：[v1.0 Release](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.0)。该版本早于 2026-10-21 主分支修复；体验新修复请从当前源码构建。
+最新公开版：[v1.1.0 预发布](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0)。四种 ABI 均使用 v1.0 原签名，支持覆盖安装；真机验收仍待完成。[校验文件](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/SHA256SUMS.txt)。
 
-| ABI | 适用设备 | v1.0 下载 |
+| ABI | 适用设备 | v1.1.0 下载 |
 | --- | --- | --- |
-| `arm64-v8a` | 支持 64 位 ARM 应用的电视/盒子 | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.0/app-alpha-arm64-v8a-release.apk) |
-| `armeabi-v7a` | 使用 32 位 ARM Android 用户空间的电视/盒子 | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.0/app-alpha-armeabi-v7a-release.apk) |
-| `x86_64` | 对应模拟器或设备 | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.0/app-alpha-x86_64-release.apk) |
+| `arm64-v8a` | 支持 64 位 ARM 应用的电视/盒子 | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/app-alpha-arm64-v8a-release.apk) |
+| `armeabi-v7a` | 使用 32 位 ARM Android 用户空间的电视/盒子 | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/app-alpha-armeabi-v7a-release.apk) |
+| `x86` | 32 位 Intel 设备或模拟器 | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/app-alpha-x86-release.apk) |
+| `x86_64` | 对应模拟器或设备 | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/app-alpha-x86_64-release.apk) |
 
-主分支另可构建 `x86`。用 `adb shell getprop ro.product.cpu.abilist` 查询设备支持的 ABI，不要仅根据芯片是否 64 位选择 APK。
+用 `adb shell getprop ro.product.cpu.abilist` 查询设备支持的 ABI，不要仅根据芯片是否 64 位选择 APK。
 
 ### 2. 完成一次性授权
 
@@ -126,8 +131,11 @@ flowchart LR
 ```powershell
 git clone https://github.com/tonygyf/tvproxy_app.git
 cd tvproxy_app
+git config core.hooksPath .githooks
 .\gradlew.bat :app:assembleAlphaDebug
 ```
+
+开发时启用 [README 更新检查 Git hook](docs/README_MAINTENANCE.md)：界面、版本变更提交前自动检查。
 
 本机 `local.properties` 至少需要正确的 `sdk.dir`。Go 不在脚本已有路径时，可设置 `go.executable` 或 `go.dir`；不要提交自己的本机路径。APK 输出到 `app/build/outputs/apk/alpha/debug/`。
 
@@ -139,7 +147,7 @@ cd tvproxy_app
 .\gradlew.bat :app:connectedAlphaDebugAndroidTest
 ```
 
-设备测试会临时替换配置、修改系统代理并尝试恢复原状态，不要在正在使用的电视上直接运行。**测试包构建成功不代表设备测试通过。** 七个设备测试覆盖启停循环、启动取消、残留恢复、保留其他代理、隧道关闭、快速启停和订阅原子替换。
+设备测试会临时修改系统代理，请使用专用测试设备。2026-12-26 独立 API 36 x86_64 模拟器上 8 项回归全部通过，Lint 0 错误，45 条警告；不等同小米电视真机通过。
 
 ## 兼容性摘要
 

@@ -2,9 +2,16 @@
 
 [中文首页](../README.md) · [English README](../README.en.md) · [Changelog](../CHANGELOG.md)
 
-Snapshot date: **2026-10-21, Asia/Shanghai**. GitHub metadata and local Git refs were read without creating or changing releases. 本轮只整理真实记录和下一版草稿，没有发布新版本。
+Initial historical snapshot: **2026-10-21, Asia/Shanghai**. GitHub metadata and local Git refs were read without creating or changing releases. 本轮只整理真实记录和下一版草稿，没有发布新版本。
 
-## Published release / 已发布版本
+## v1.1.0 Preview (2026-12-26)
+
+- [Published prerelease](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0) (versionName 1.1.0, versionCode 3), source tag commit 023c21135b1bc25cc2e2c04a3bd9aeeda4de61c7.
+- Four signed ABI APKs plus [SHA256SUMS.txt](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/SHA256SUMS.txt); GitHub asset digests independently matched local files.
+- Same verified signing certificate as v1.0. API 36 x86_64 emulator: 8/8 tests, Lint 0 errors and 45 warnings. Physical Xiaomi TV acceptance pending.
+- [Detail and checksums](releases/next-preview.md), [latest README](../README.md).
+
+## Historical stable release / 已发布版本
 
 | Field / 字段 | Verified value / 已核实值 |
 | --- | --- |
@@ -31,9 +38,9 @@ No `x86` asset was listed for this release. A file named `release.apk` is not pr
 
 ## Main branch after v1.0 / 发行后的主分支
 
-The [October implementation commit](https://github.com/tonygyf/tvproxy_app/commit/58d36ac0297c6f29d49ad01bcefc6f6a5fee6ca4) contains recovery, subscription, and UI changes. The local source and `origin/main` both pointed to this commit at the start of the documentation pass. It has not been assigned a new public release by this work.
+The [October implementation commit](https://github.com/tonygyf/tvproxy_app/commit/58d36ac0297c6f29d49ad01bcefc6f6a5fee6ca4) contains recovery, subscription, and UI changes. The local source and `origin/main` both pointed to this commit at the start of the documentation pass. These fixes are subsequently included in v1.1.0 Preview.
 
-Current Gradle application version remains `0.1.1` / `2`. Commit titles `0.3`, `0.3.1`, `0.3.2`, and tag `v1.0` are historical labels, not a consistent application-version sequence. Do not relabel old tags or assert that local Debug APKs are the published `v1.0` binaries.
+At the October snapshot, the Gradle application version was `0.1.1` / `2`. Commit titles `0.3`, `0.3.1`, `0.3.2`, and tag `v1.0` are historical labels, not a consistent application-version sequence. Do not relabel old tags or assert that local Debug APKs are the published `v1.0` binaries.
 
 中文：保留旧标签与应用版本不一致这一事实。下一版发布时再统一版本号和单调递增的 `versionCode`，不重写过去的发布记录。
 
@@ -42,7 +49,7 @@ Local Debug artifact sizes and independently computed digests are in the [eviden
 <a id="next-release"></a>
 ## Next release / 下一版
 
-[Prepared release-note draft](releases/next-preview.md). It is marked **unreleased**, without an invented tag, publication date, or device-test outcome.
+[v1.1.0 preview record](releases/next-preview.md) is published; use the checklist below for the next release.
 
 ### Publication checklist / 发布要求
 

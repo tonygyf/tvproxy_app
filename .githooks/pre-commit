@@ -1,0 +1,43 @@
+#!/bin/sh
+# Validate the INDEX, not unstaged working files. Works in Git for Windows.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+fail() { printf '%s\n' "TV Proxy docs check: $*" >&2; exit 1; }
+staged=$(git diff --cached --name-only --diff-filter=ACMRTD)
+gradle=$(git show :app/build.gradle.kts) || fail 'Cannot read staged Gradle configuration.'
+version=$(printf '%s\n' "$gradle" | sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*$/\1/p')
+code=$(printf '%s\n' "$gradle" | sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*$/\1/p')
+[ -n "$version" ] && [ -n "$code" ] || fail 'Cannot determine versionName/versionCode.'
+marker="<!-- tvproxy-source-version: $version / $code -->"
+release=''
+for readme in README.md README.en.md; do
+  content=$(git show ":$readme") || fail "Missing $readme in staged tree."
+  printf '%s\n' "$content" | grep -Fq "$marker" || fail "$readme source-version marker is stale: expected $version / $code."
+  current=$(printf '%s\n' "$content" | sed -nE 's/^<!-- tvproxy-release: (v[0-9][0-9A-Za-z.+-]*) -->$/\1/p')
+  [ -n "$current" ] || fail "$readme is missing its published-release marker."
+  [ -z "$release" ] || [ "$release" = "$current" ] || fail 'Chinese and English README release versions disagree.'
+  release=$current
+  printf '%s\n' "$content" | grep -Fq "/releases/tag/$release" || fail "$readme release link is stale."
+  for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+    printf '%s\n' "$content" | grep -Fq "/releases/download/$release/app-alpha-$abi-release.apk" || fail "$readme download link for $abi is stale."
+  done
+  for image in dashboard light violet; do
+    file="docs/evidence/latest-tv-$image.png"
+    printf '%s\n' "$content" | grep -Fq "$file" || fail "$readme is missing latest $image preview."
+    git cat-file -e ":$file" 2>/dev/null || fail "Missing staged preview asset $file."
+  done
+done
+old=$(git show HEAD:app/build.gradle.kts 2>/dev/null || true)
+if [ -n "$old" ]; then
+  oldversion=$(printf '%s\n' "$old" | sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*$/\1/p')
+  oldcode=$(printf '%s\n' "$old" | sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*$/\1/p')
+  if [ "$oldversion/$oldcode" != "$version/$code" ]; then
+    printf '%s\n' "$staged" | grep -Eq '^(CHANGELOG\.md|docs/releases/|docs/RELEASES\.md)' || fail 'Version changed: stage changelog or release notes.'
+  fi
+fi
+if printf '%s\n' "$staged" | grep -Eq '^app/src/main/(res/(layout[^/]*|drawable[^/]*|mipmap[^/]*|color[^/]*|animator[^/]*|values[^/]*)/|java/.*/(MainActivity\.kt|ui/|theme/))'; then
+  if ! printf '%s\n' "$staged" | grep -Eq '^docs/evidence/latest-tv-(dashboard|light|violet)\.png$'; then
+    [ "${TVP_DOCS_REVIEWED:-0}" = 1 ] || fail 'UI-related changes without a refreshed screenshot. Stage updated latest-tv preview(s), or explicitly set TVP_DOCS_REVIEWED=1 after checking that appearance is unchanged.'
+  fi
+fi
+printf '%s\n' "TV Proxy docs check: OK (source $version/$code, documented release $release)."

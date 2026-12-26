@@ -4,7 +4,9 @@
 
 This record was reconstructed on **2026-10-21** from Git commits, existing development notes, and GitHub release metadata. Dates describe the actual source events; they are not backdated issue-resolution or test-execution claims. 本记录依据真实提交与发布信息整理，不把提交标题当成发行版本，也不补造历史验收结果。
 
-## Unreleased / 尚未发行
+## v1.1.0 Preview — 2026-12-26
+
+[Published prerelease](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0). App version 1.1.0 / code 3, four ABI APKs signed with the original certificate; emulator 8/8 regression tests passed, target-TV acceptance pending.
 
 ### TV interface and node tests / 电视界面与节点实测
 

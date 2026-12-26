@@ -1,6 +1,6 @@
-# v1.1.0 candidate / 下一版预览 (Unreleased)
+# v1.1.0 candidate / 下一版预览 (Published Preview)
 
-**Status:** local release candidate, application version 1.1.0 (versionCode 3). No Git tag or public release has been created. / 本地候选版，尚未发布。
+**Status:** [Published v1.1.0 prerelease](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0), 2026-12-26; application version 1.1.0 (versionCode 3), tag source 023c21135b1bc25cc2e2c04a3bd9aeeda4de61c7. All four APKs and SHA256SUMS.txt were uploaded and GitHub digests matched the signed local files. Target-TV acceptance is still pending.
 
 ## Purpose / 目标
 

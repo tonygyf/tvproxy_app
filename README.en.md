@@ -9,14 +9,16 @@
 <p align="center">
   <a href="docs/COMPATIBILITY.md"><img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84" alt="Android 7.0+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="GPLv3" /></a>
-  <a href="https://github.com/tonygyf/tvproxy_app/releases/tag/v1.0"><img src="https://img.shields.io/badge/published-v1.0-526D82" alt="Published v1.0" /></a>
+  <a href="https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/preview-v1.1.0-526D82" alt="Preview v1.1.0" /></a>
 </p>
 
 TV Proxy brings subscription import, node selection, connection controls, and diagnostics to Android TV. It runs an on-device loopback HTTP proxy and updates Android's global proxy settings after a one-time ADB permission grant, with a workflow designed around a TV remote.
 
 The project addresses the maintainer's Xiaomi TV environment, where a usable `VpnService` path is unavailable. This is a device-specific constraint, not a claim about every Xiaomi or Android TV device. Traffic coverage depends on whether each app honors Android's system HTTP proxy.
 
-**Project status, 2026-11-30.** The public release is `v1.0`. Unreleased local work adds the TV home screen, three themes, pre-connection node tests, and a dedicated Network Details view. Disconnect recovery for the Xiaomi launcher and third-party apps awaits target-device acceptance. [Review evidence](docs/REVIEW_EVIDENCE.md)
+**Project status, 2026-12-26.** [v1.1.0 Preview](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0) is published (versionName 1.1.0 / versionCode 3), with the redesigned TV dashboard, three themes and pre-connection node tests. All eight emulator regression tests passed; Xiaomi TV acceptance is still pending.
+<!-- tvproxy-source-version: 1.1.0 / 3 -->
+<!-- tvproxy-release: v1.1.0 -->
 
 ## Navigation
 
@@ -37,11 +39,13 @@ Managing a TV proxy combines firmware constraints with remote navigation: subscr
 - **Preserve a working configuration:** download and validate subscriptions before replacing the configuration file.
 - **Keep diagnostics distinct:** direct domestic checks, proxy egress, Cloudflare Trace, and endpoint results are separate; image downloads do not determine subscription success.
 
-These include unreleased changes. See [release history](docs/RELEASES.md) for published binaries.
+These features are included in v1.1.0 Preview. See [release history](docs/RELEASES.md) for verification limits.
 
-![Warm theme home screen with node measurements](docs/evidence/2026-11-30-tv-dashboard.png)
+![v1.1.0 TV Proxy dashboard, warm theme](docs/evidence/latest-tv-dashboard.png)
 
-*1080p emulator capture with eight fully visible rows from a set of twelve test nodes.*
+*Actual 1080p Android emulator capture, using 12 simulated nodes; selected node and remote-control focus are distinct. This is not physical-TV network test evidence.*
+
+[Light theme](docs/evidence/latest-tv-light.png) · [Soft purple theme](docs/evidence/latest-tv-violet.png)
 
 ## Features and interaction
 
@@ -65,15 +69,16 @@ Network Details shows the current path's IP, Cloudflare egress, and endpoint con
 
 ### 1. Choose an APK
 
-Public release: [v1.0](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.0). It predates the 2026-10-21 main-branch fixes. Build current source to evaluate those changes.
+Latest public version: [v1.1.0 Preview](https://github.com/tonygyf/tvproxy_app/releases/tag/v1.1.0). Four ABI APKs use the original v1.0 signing certificate for signature-compatible upgrades. Physical-TV validation remains pending. [SHA-256 checksums](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/SHA256SUMS.txt).
 
-| ABI | Device environment | v1.0 download |
+| ABI | Device environment | v1.1.0 download |
 | --- | --- | --- |
-| `arm64-v8a` | TVs/boxes with a 64-bit ARM Android userspace | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.0/app-alpha-arm64-v8a-release.apk) |
-| `armeabi-v7a` | TVs/boxes with a 32-bit ARM Android userspace | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.0/app-alpha-armeabi-v7a-release.apk) |
-| `x86_64` | Matching emulators or devices | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.0/app-alpha-x86_64-release.apk) |
+| `arm64-v8a` | TVs/boxes with a 64-bit ARM Android userspace | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/app-alpha-arm64-v8a-release.apk) |
+| `armeabi-v7a` | TVs/boxes with a 32-bit ARM Android userspace | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/app-alpha-armeabi-v7a-release.apk) |
+| `x86` | 32-bit Intel devices or emulators | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/app-alpha-x86-release.apk) |
+| `x86_64` | Matching emulators or devices | [APK](https://github.com/tonygyf/tvproxy_app/releases/download/v1.1.0/app-alpha-x86_64-release.apk) |
 
-Main also builds `x86`. Query `adb shell getprop ro.product.cpu.abilist`; a 64-bit chipset alone does not determine which APK the Android installation supports.
+Query `adb shell getprop ro.product.cpu.abilist`; a 64-bit chipset alone does not determine which APK the Android installation supports.
 
 ### 2. Grant the permission once
 
@@ -126,8 +131,11 @@ The recorded setup uses Android Studio, JDK 17, Gradle Wrapper 8.10.2, Android S
 ```powershell
 git clone https://github.com/tonygyf/tvproxy_app.git
 cd tvproxy_app
+git config core.hooksPath .githooks
 .\gradlew.bat :app:assembleAlphaDebug
 ```
+
+Enable the [README maintenance Git hook](docs/README_MAINTENANCE.md) to check documentation when the UI or version changes.
 
 Set the correct `sdk.dir` in local `local.properties`. Set `go.executable` or `go.dir` if Go is outside recognized paths. Do not commit machine-specific paths. APK output: `app/build/outputs/apk/alpha/debug/`.
 
@@ -139,7 +147,7 @@ Set the correct `sdk.dir` in local `local.properties`. Set `go.executable` or `g
 .\gradlew.bat :app:connectedAlphaDebugAndroidTest
 ```
 
-Instrumentation temporarily changes the configuration and system proxy and attempts to restore them. Do not run it on a TV in active use. **Building the test APK is not a passing device-test result.** Seven tests cover connection cycles, startup cancellation, stale-proxy recovery, preservation of another proxy, tunnel shutdown, rapid start/stop, and atomic subscription updates.
+Instrumentation temporarily changes the system proxy; use a dedicated test device. On 2026-12-26, all eight regression tests passed on an isolated API 36 x86_64 emulator, with 0 Lint errors and 45 warnings. This is not a physical-Xiaomi-TV acceptance result.
 
 ## Compatibility summary
 
