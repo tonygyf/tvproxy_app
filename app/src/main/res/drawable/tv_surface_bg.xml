@@ -1,0 +1,5 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/tvSurface" />
+    <stroke android:width="0.5dp" android:color="?attr/tvOutline" />
+    <corners android:radius="@dimen/tv_corner" />
+</shape>

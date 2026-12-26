@@ -1,0 +1,60 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/btnBack"
+            style="@style/TvButton.Toolbar"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/tv_toolbar_height"
+            android:text="@string/tv_back" />
+        <TextView
+            style="@style/TvLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:text="@string/tv_network_details"
+            android:textSize="@dimen/tv_heading_text" />
+        <Button
+            android:id="@+id/btnTestNetwork"
+            style="@style/TvButton.Toolbar"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/tv_toolbar_height"
+            android:text="@string/tv_test_network" />
+    </LinearLayout>
+
+    <include
+        android:id="@+id/summary"
+        layout="@layout/network_summary" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/tv_gap"
+        android:layout_height="0.5dp"
+        android:background="?attr/tvOutline" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="6dp"
+        android:focusable="false"
+        android:descendantFocusability="afterDescendants"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:id="@+id/probeRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+</LinearLayout>

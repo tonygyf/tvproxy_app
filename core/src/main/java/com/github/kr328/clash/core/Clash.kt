@@ -4,6 +4,8 @@ import com.github.kr328.clash.core.bridge.*
 import com.github.kr328.clash.core.model.*
 import com.github.kr328.clash.core.util.parseInetSocketAddress
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.serialization.builtins.ListSerializer
@@ -13,6 +15,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.net.InetSocketAddress
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 object Clash {
     enum class OverrideSlot {
@@ -165,11 +169,26 @@ object Clash {
         }
     }
 
-    fun load(path: File): CompletableDeferred<Unit> {
+    fun load(path: File, preview: Boolean = false): CompletableDeferred<Unit> {
         return CompletableDeferred<Unit>().apply {
-            Bridge.nativeLoad(this, path.absolutePath)
+            Bridge.nativeLoad(this, path.absolutePath, preview)
         }
     }
+
+    suspend fun probeNode(group: String, name: String, target: String, speed: Boolean): Double =
+        suspendCancellableCoroutine { continuation ->
+            val id = Bridge.nativeOpenNodeProbe()
+            continuation.invokeOnCancellation { Bridge.nativeCloseNodeProbe(id) }
+            Dispatchers.IO.dispatch(continuation.context) {
+                try {
+                    continuation.resume(Bridge.nativeRunNodeProbe(id, group, name, target, speed))
+                } catch (e: Exception) {
+                    continuation.resumeWithException(e)
+                } finally {
+                    Bridge.nativeCloseNodeProbe(id)
+                }
+            }
+        }
 
     fun queryProviders(): List<Provider> {
         val providers =

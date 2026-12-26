@@ -1,0 +1,30 @@
+<resources>
+    <dimen name="tv_section_gap">8dp</dimen>
+    <dimen name="tv_gap">5dp</dimen>
+    <dimen name="tv_corner">11dp</dimen>
+    <dimen name="tv_icon">11dp</dimen>
+    <dimen name="tv_metric_width">72dp</dimen>
+    <dimen name="tv_speed_width">88dp</dimen>
+    <dimen name="tv_toolbar_height">24dp</dimen>
+    <dimen name="tv_table_row_height">32dp</dimen>
+    <dimen name="tv_dashboard_control_height">26dp</dimen>
+    <dimen name="tv_dashboard_row_height">23.5dp</dimen>
+    <dimen name="tv_tool_height">23dp</dimen>
+    <dimen name="tv_summary_height">57dp</dimen>
+    <dimen name="tv_summary_line">15dp</dimen>
+    <dimen name="tv_summary_value">20dp</dimen>
+    <dimen name="tv_panel_padding">10dp</dimen>
+    <dimen name="tv_text_padding">7dp</dimen>
+    <dimen name="tv_row_inset">8dp</dimen>
+    <dimen name="tv_check_space">18dp</dimen>
+    <dimen name="tv_header_gap">6dp</dimen>
+    <dimen name="tv_summary_gap">7dp</dimen>
+    <dimen name="tv_action_text">12sp</dimen>
+    <dimen name="tv_secondary_text">10.5sp</dimen>
+    <dimen name="tv_label_text">14sp</dimen>
+    <dimen name="tv_heading_text">17sp</dimen>
+    <dimen name="tv_table_label_text">13sp</dimen>
+    <dimen name="tv_table_text">11.5sp</dimen>
+    <dimen name="tv_dashboard_text">10.5sp</dimen>
+    <dimen name="tv_list_bottom">6.5dp</dimen>
+</resources>

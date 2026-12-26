@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/tv_icon" android:height="@dimen/tv_icon"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="?attr/tvPrimary" android:strokeWidth="1.85"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M7 18H18A4.5 4.5 0 1 0 17 9.2A6 6 0 0 0 5.3 10A4.1 4.1 0 0 0 7 18Z" />
+</vector>

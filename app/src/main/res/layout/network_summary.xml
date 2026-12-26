@@ -1,0 +1,62 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/tv_summary_height"
+    android:layout_marginTop="@dimen/tv_header_gap"
+    android:baselineAligned="false">
+
+    <LinearLayout style="@style/TvMetric">
+        <TextView
+            style="@style/TvMutedText.Metric"
+            app:drawableStartCompat="@drawable/ic_direct"
+            android:text="@string/tv_metric_domestic" />
+        <TextView
+            android:id="@+id/domesticSummary"
+            style="@style/TvLabel.Metric" />
+        <TextView
+            android:id="@+id/domesticDetail"
+            style="@style/TvMutedText.Metric" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/TvMetric"
+        android:layout_marginStart="@dimen/tv_section_gap">
+        <TextView
+            style="@style/TvMutedText.Metric"
+            app:drawableStartCompat="@drawable/ic_exit"
+            android:text="@string/tv_metric_foreign" />
+        <TextView
+            android:id="@+id/exitSummary"
+            style="@style/TvLabel.Metric" />
+        <TextView
+            android:id="@+id/exitDetail"
+            style="@style/TvMutedText.Metric" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/TvMetric"
+        android:layout_marginStart="@dimen/tv_section_gap">
+        <TextView
+            style="@style/TvMutedText.Metric"
+            app:drawableStartCompat="@drawable/ic_cloud"
+            android:text="@string/tv_metric_cf" />
+        <TextView
+            android:id="@+id/cloudflareSummary"
+            style="@style/TvLabel.Metric" />
+        <TextView
+            android:id="@+id/cloudflareDetail"
+            style="@style/TvMutedText.Metric" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/TvMetric"
+        android:layout_marginStart="@dimen/tv_section_gap">
+        <TextView
+            style="@style/TvMutedText.Metric"
+            app:drawableStartCompat="@drawable/ic_sites"
+            android:text="@string/tv_metric_conn" />
+        <TextView
+            android:id="@+id/sitesSummary"
+            style="@style/TvLabel.Metric" />
+        <TextView
+            android:id="@+id/sitesDetail"
+            style="@style/TvMutedText.Metric" />
+    </LinearLayout>
+</LinearLayout>

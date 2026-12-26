@@ -4,6 +4,7 @@ import android.content.Context
 
 object SettingsStore {
     private const val PREFS = "tvproxy_settings"
+    private const val KEY_THEME = "tv_theme"
     private const val KEY_SUB_URL = "subscription_url"
     private const val KEY_NODE_NAME = "selected_node"
     private const val KEY_AUTO_START = "auto_start_enabled"
@@ -11,6 +12,13 @@ object SettingsStore {
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun getTheme(context: Context): Int =
+        prefs(context).getInt(KEY_THEME, 0).coerceIn(0, 2)
+
+    fun setTheme(context: Context, theme: Int) {
+        prefs(context).edit().putInt(KEY_THEME, theme).apply()
+    }
 
     fun getSubscriptionUrl(context: Context): String? =
         prefs(context).getString(KEY_SUB_URL, null)

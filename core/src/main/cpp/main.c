@@ -215,13 +215,33 @@ Java_com_github_kr328_clash_core_bridge_Bridge_nativePatchSelector(JNIEnv *env, 
 
 JNIEXPORT void JNICALL
 Java_com_github_kr328_clash_core_bridge_Bridge_nativeLoad(JNIEnv *env, jobject thiz,
-                                                          jobject completable, jstring path) {
+                                                          jobject completable, jstring path, jboolean preview) {
     TRACE_METHOD();
 
     jobject _completable = new_global(completable);
     scoped_string _path = get_string(path);
 
-    load(_completable, _path);
+    load(_completable, _path, (int) preview);
+}
+
+JNIEXPORT jlong JNICALL
+Java_com_github_kr328_clash_core_bridge_Bridge_nativeOpenNodeProbe(JNIEnv *env, jobject thiz) {
+    return (jlong) openNodeProbe();
+}
+
+JNIEXPORT jdouble JNICALL
+Java_com_github_kr328_clash_core_bridge_Bridge_nativeRunNodeProbe(JNIEnv *env, jobject thiz,
+                                                                 jlong id, jstring group, jstring node,
+                                                                 jstring target, jboolean speed) {
+    scoped_string _group = get_string(group);
+    scoped_string _node = get_string(node);
+    scoped_string _target = get_string(target);
+    return (jdouble) runNodeProbe((uint64_t) id, _group, _node, _target, (int) speed);
+}
+
+JNIEXPORT void JNICALL
+Java_com_github_kr328_clash_core_bridge_Bridge_nativeCloseNodeProbe(JNIEnv *env, jobject thiz, jlong id) {
+    closeNodeProbe((uint64_t) id);
 }
 
 JNIEXPORT void JNICALL

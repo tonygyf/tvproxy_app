@@ -16,7 +16,7 @@ TV Proxy brings subscription import, node selection, connection controls, and di
 
 The project addresses the maintainer's Xiaomi TV environment, where a usable `VpnService` path is unavailable. This is a device-specific constraint, not a claim about every Xiaomi or Android TV device. Traffic coverage depends on whether each app honors Android's system HTTP proxy.
 
-**Project status, 2026-10-21:** `v1.0` is published. The main branch contains subsequent disconnect recovery, subscription update, and D-pad improvements. Debug APKs for four ABIs and the instrumentation APK have been built; Lint reports **0 errors / 109 warnings**. Device regression and Xiaomi launcher recovery acceptance remain pending. See the [verification evidence](docs/REVIEW_EVIDENCE.md).
+**Project status, 2026-11-30.** The public release is `v1.0`. Unreleased local work adds the TV home screen, three themes, pre-connection node tests, and a dedicated Network Details view. Disconnect recovery for the Xiaomi launcher and third-party apps awaits target-device acceptance. [Review evidence](docs/REVIEW_EVIDENCE.md)
 
 ## Navigation
 
@@ -32,12 +32,16 @@ The project addresses the maintainer's Xiaomi TV environment, where a usable `Vp
 
 Managing a TV proxy combines firmware constraints with remote navigation: subscription entry is cumbersome, focus can escape expanded panels, and other apps can retain an old proxy after disconnecting. TV Proxy treats these as parts of one user workflow:
 
-- **Operate from the television:** fixed network summaries, separate connection and node panels, D-pad navigation, confirm-to-select, and back-to-collapse details.
+- **Operate from the television:** the home screen keeps connection status and the active or preselected node visible above the subscription list. Open network details separately and press Back to return to the previous focus.
 - **Check effective system state:** disconnect writes `http_proxy=:0`, waits for the effective proxy to change, then closes the listener and existing tunnels. It does not kill other applications.
 - **Preserve a working configuration:** download and validate subscriptions before replacing the configuration file.
 - **Keep diagnostics distinct:** direct domestic checks, proxy egress, Cloudflare Trace, and endpoint results are separate; image downloads do not determine subscription success.
 
-These describe the main branch. See [release history](docs/RELEASES.md) for published binaries.
+These include unreleased changes. See [release history](docs/RELEASES.md) for published binaries.
+
+![Warm theme home screen with node measurements](docs/evidence/2026-11-30-tv-dashboard.png)
+
+*1080p emulator capture with eight fully visible rows from a set of twelve test nodes.*
 
 ## Features and interaction
 
@@ -45,13 +49,17 @@ These describe the main branch. See [release history](docs/RELEASES.md) for publ
 | --- | --- |
 | Subscription import | HTTP / HTTPS configurations compatible with the embedded Clash/Mihomo core; download, resource-fetch, and validation progress |
 | System proxy | On-device HTTP listener at `127.0.0.1:7890`; ordered connection commands |
-| Node selection | Selectable group with the most real nodes; saved node selection |
+| Node selection | Shows the selectable group with the most proxy nodes; choose before connecting or switch while connected |
+| Node measurements | Run cancellable HTTPS latency tests and sort by result; measure download throughput for the active or preselected node |
+| Appearance | Persistent warm, Apple-inspired light, and Material 3-inspired purple themes |
 | State recovery | Recovery of this application's stale local proxy on re-entry; boot recovery respects saved connection intent |
 | Network summaries | Direct domestic IP, proxy egress IP, Cloudflare country/POP, four domestic and five international endpoints |
 | Endpoint details | HTTP results, DNS/TCP/TLS/timeout classifications, and request duration; independent detail scrolling |
 | Remote navigation | Current-node indication, visible focus, retained focus after switching, and back-to-collapse |
 
-Checks run on page entry, through the network check action, and after connection or node changes. Durations are connectivity measurements, **not bandwidth benchmarks**. A Cloudflare egress result alone does not establish the path used by other apps.
+The latency test measures HTTPS response time through each node. The download test reports Mbps from a sample of up to 8 MiB through the active or preselected node. Both tests work before connecting and leave the system proxy and active node selection in place.
+
+Network Details shows the current path's IP, Cloudflare egress, and endpoint connectivity. Traffic coverage for other apps depends on whether they follow the system proxy.
 
 ## Download and setup
 
@@ -81,9 +89,9 @@ This is an ADB grant, not a normal runtime permission dialog. Firmware that reje
 
 1. Enter or paste a trusted HTTP / HTTPS subscription URL.
 2. Import/update the subscription and wait for validation.
-3. Connect, then select a node in the node panel.
-4. Inspect summaries or run a network check; confirm on a summary to expand endpoint details.
-5. Disconnect to restore direct system operation. Back first collapses details; from the main screen it leaves the page.
+3. Choose a node, optionally measure latency and throughput, then connect. While connected, select a different node to switch.
+4. Open Network Details to inspect the current network. Back restores the previous focus on the home screen.
+5. Select Disconnect to restore the system connection.
 
 An update takes effect after **reconnecting** if the core is running. Leaving the page keeps the foreground proxy service running and is distinct from disconnecting. A manual disconnect is persisted so boot recovery does not reconnect solely because the proxy was used previously.
 

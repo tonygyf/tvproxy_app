@@ -11,10 +11,10 @@ Snapshot: **2026-10-21**. The repository's [all-state GitHub issues API](https:/
 | Local ID | Problem / 问题 | Current status / 当前状态 |
 | --- | --- | --- |
 | [TVP-001](#tvp-001) | Launcher/apps fail to recover after disconnect / 断开后桌面及 App 网络不恢复 | Implementation committed; TV acceptance pending |
-| [TVP-002](#tvp-002) | D-pad focus and expanded-detail scrolling / 焦点和详情滚动 | Implementation committed; device/visual acceptance pending |
+| [TVP-002](#tvp-002) | D-pad focus and detail scrolling / 焦点和详情滚动 | Emulator verified; TV acceptance pending |
 | [TVP-003](#tvp-003) | Intermittent subscription/resource errors / 订阅及资源间歇性错误 | Failure-path changes committed; reported remote failure not currently reproduced |
-| [TVP-004](#tvp-004) | Listener contract, port conflicts, and surviving tunnels / 监听契约、端口及旧隧道 | Source defects addressed; instrumentation pending |
-| [TVP-005](#tvp-005) | Device coverage and emulator execution / 设备覆盖与模拟器执行 | Open verification work |
+| [TVP-004](#tvp-004) | Listener contract, port conflicts, and surviving tunnels / 监听契约、端口及旧隧道 | Emulator instrumentation passed; TV acceptance pending |
+| [TVP-005](#tvp-005) | Device coverage and emulator execution / 设备覆盖与模拟器执行 | API 36 x86_64 emulator passed; Xiaomi TV pending |
 | [TVP-006](#tvp-006) | Upstream notices and asset provenance / 上游许可及资源归属 | License/notices added; Geo/artwork provenance open |
 | [TVP-007](#tvp-007) | Tracked subscription configuration / 已跟踪的订阅配置 | Maintainer review required; field validity not assessed |
 | [TVP-008](#tvp-008) | Release labels versus app version / 发布标签与应用版本 | Historical difference documented; next release needs reconciliation |
@@ -39,20 +39,20 @@ Snapshot: **2026-10-21**. The repository's [all-state GitHub issues API](https:/
 
 **Response:** [`MainActivity.kt`](../app/src/main/java/com/tvip/proxy/MainActivity.kt) and [`activity_main.xml`](../app/src/main/res/layout/activity_main.xml) separate the panels, retain node focus, constrain expanded detail navigation, and make Back collapse details first.
 
-**Evidence:** August detail-navigation work in `1147d20`, followed by the October implementation in `58d36ac`. Compilation succeeds; no current TV screenshots or visual acceptance report are recorded.
+**Evidence:** August detail-navigation work in `1147d20` and October implementation in `58d36ac`. On 2026-11-30, D-pad navigation reached the final endpoint on the emulator and Back restored the originating focus. [Emulator screenshot and verification](REVIEW_EVIDENCE.md#november-preview)
 
-**Close when:** D-pad reaches all controls and the final detail card, node switching retains focus, the top banner stays fixed, and Back restores the expected banner focus on the target device. **Status: pending device/visual acceptance.**
+**Close when:** D-pad reaches all controls and the final endpoint, switching retains node focus, and Back restores home focus on the target TV. **Status: pending device/visual acceptance.**
 
 <a id="tvp-003"></a>
 ## TVP-003 — Subscription/resource errors / 订阅与资源错误
 
 **Source:** maintainer reported intermittent previous download/Geo/image-related errors and reported that subscription import currently works. No exact historical error log was supplied; this record does not invent one.
 
-**Response:** [`fetch.go`](../core/src/main/golang/native/config/fetch.go) checks HTTP responses, validates `config.yaml.pending`, and replaces the previous configuration after success. Existing Geo files remain bundled; flags are optional UI assets. Diagnostics no longer combine unrelated egress/Geo records.
+**Response:** [`fetch.go`](../core/src/main/golang/native/config/fetch.go) checks HTTP responses, validates `config.yaml.pending`, and replaces the previous configuration after success. Existing Geo files remain bundled. The November UI displays country and Cloudflare POP as text, without a flag-image request. Diagnostics no longer combine unrelated egress/Geo records.
 
-**Evidence:** `rejectedSubscriptionKeepsPreviousConfiguration` covers invalid/HTTP-error inputs and a valid update. It is compiled but has not been executed on a device in the recorded verification session.
+**Evidence:** `rejectedSubscriptionKeepsPreviousConfiguration` covers invalid/HTTP-error inputs and a valid update. It passed on the API 36 x86_64 emulator on 2026-11-30.
 
-**Close when:** run the test and, if the remote failure recurs, record the resource category, sanitized error, and configuration requirements. A successful current import does not prove every remote resource is universally reachable. **Status: failure paths implemented; historical remote condition not reproduced.**
+**Close when:** if the remote failure recurs, record the resource category, sanitized error, and configuration requirements. A successful current import does not prove every remote resource is universally reachable. **Status: failure paths implemented; historical remote condition not reproduced.**
 
 <a id="tvp-004"></a>
 ## TVP-004 — Listener lifecycle / 监听生命周期
@@ -63,12 +63,12 @@ Snapshot: **2026-10-21**. The repository's [all-state GitHub issues API](https:/
 
 **Response:** [`ProxyManager.kt`](../app/src/main/java/com/tvip/proxy/ProxyManager.kt) uses the correct contract and resets established tunnels after disconnect. [`process.go`](../core/src/main/golang/native/config/process.go) disables competing general ports/additional listeners.
 
-**Evidence:** compiled native builds; `disconnectClosesEstablishedConnectTunnel`, startup cancellation, and cycle tests. **Status: source changes committed, device execution pending.**
+**Evidence:** compiled native builds; `disconnectClosesEstablishedConnectTunnel`, startup cancellation, and cycle tests. **Status: emulator regression passed on 2026-11-30. Target TV acceptance is pending.**
 
 <a id="tvp-005"></a>
 ## TVP-005 — Device verification / 设备验证
 
-No Android device was connected during the recorded build session. The local Android 36 emulator failed to launch with `0xC0000135`; no emulator test success is claimed. The temporary AVD was removed rather than modifying Android Studio or Windows runtime dependencies.
+The October Android 36 emulator attempt failed with `0xC0000135`. On 2026-11-30, a dedicated API 36 x86_64 emulator ran all eight instrumentation tests successfully. The same preview was checked at 720p and 1080p viewport sizes.
 
 **Next evidence:** firmware/model/API/ABI, source revision, individual instrumentation outcomes, and the [acceptance matrix](COMPATIBILITY.md#device-acceptance). **Status: open verification work, not a proven application defect.**
 

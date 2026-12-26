@@ -1,0 +1,26 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape>
+            <solid android:color="?attr/tvRaised" />
+            <corners android:radius="48dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape>
+            <solid android:color="?attr/tvFocus" />
+            <corners android:radius="48dp" />
+        </shape>
+    </item>
+    <item android:state_focused="true">
+        <shape>
+            <solid android:color="?attr/tvFocus" />
+            <corners android:radius="48dp" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <solid android:color="?attr/tvPrimary" />
+            <corners android:radius="48dp" />
+        </shape>
+    </item>
+</selector>

@@ -56,6 +56,21 @@ The prior investigation is preserved in [.trae](../.trae/项目检查与修复-2
 
 The snapshot independently identifies the local files inspected during this documentation pass. It does **not** assert byte-for-byte reproducibility from `58d36ac`: the build predates that commit, and the recorded native version header references the preceding `718528c`. The exact final commit-to-binary relationship should be established for the next release. No binary was rebuilt for this documentation-only work.
 
+<a id="november-preview"></a>
+## 2026-11-30 local preview / 本地预览
+
+This local preview builds on Git revision `bf09e91` with working-tree changes. The public release history remains in the [release record](RELEASES.md).
+
+- The home screen keeps the connection state and current or preselected node above the subscription list. It supports three saved themes. [1080p emulator screenshot](evidence/2026-11-30-tv-home.png)
+- Controlled HTTP proxies carried real HTTPS requests to fixture responses. The checks covered latency success, failure and timeout, measured download throughput, cancellation, sorting, and tests while connected and disconnected. The system proxy and active selection stayed in place during the measurements. [Native measurement code](../core/src/main/golang/native/tunnel/node_probe.go)
+
+- Built four ABI Debug APKs and the instrumentation APK. Lint reported 0 errors and 62 warnings. On the Android 16/API 36 x86_64 emulator, all eight instrumentation cases passed, including effective disconnect and established tunnel shutdown. [Device tests](../app/src/androidTest/java/com/tvip/proxy/ProxyRecoveryTest.kt)
+- D-pad checks reached the last diagnostic endpoint and Back restored home focus. Theme persistence and D-pad navigation were checked at simulated 720p and 1080p. The emulator capped the requested 4K size, so the 75-inch Xiaomi display, launcher, and third-party apps await target-device acceptance. [Compatibility](COMPATIBILITY.md)
+
+The revised home groups connection and tools into two fixed bars. With the same twelve-node test profile, the number of fully visible rows grew from 3 to 8 at 1080p and from 1 to 4 at 720p. On both sizes, D-pad navigation reached off-screen nodes and the final diagnostic endpoint, and Back restored home focus. [Revised home screenshot](evidence/2026-11-30-tv-home-table.png)
+
+The next layout revision restored the four network summaries above separate connection/subscription and node panels. Its wider node panel still showed eight full rows at 1080p and four at 720p. D-pad movement between panels, Back focus restoration, and both node tests were verified on the emulator. [Dashboard screenshot](evidence/2026-11-30-tv-dashboard.png)
+
 ## Issue and release stewardship / 问题与发行维护
 
 - [Issue ledger](ISSUES.md): maintainer-reported problems and source findings, with implementation responses and explicit acceptance criteria. The GitHub issues API returned no issues at the snapshot date; local IDs are not public issue numbers.

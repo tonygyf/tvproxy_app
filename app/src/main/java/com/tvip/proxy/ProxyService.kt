@@ -22,6 +22,7 @@ class ProxyService : Service() {
         const val ACTION_STOP = "com.tvip.proxy.action.STOP"
         const val ACTION_RECOVER = "com.tvip.proxy.action.RECOVER"
         const val ACTION_IMPORT = "com.tvip.proxy.action.IMPORT"
+        const val EXTRA_SUBSCRIPTION_URL = "subscription_url"
         const val CHANNEL_ID = "tvproxy_channel"
         const val NOTIFICATION_ID = 1
 
@@ -41,7 +42,7 @@ class ProxyService : Service() {
         }
     }
 
-    private data class Command(val action: String, val startId: Int)
+    private data class Command(val action: String, val startId: Int, val subscriptionUrl: String?)
     private val job = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + job)
     private val commands = Channel<Command>(Channel.UNLIMITED)
@@ -79,7 +80,7 @@ class ProxyService : Service() {
                             report("已关闭")
                         }
                         ACTION_IMPORT -> {
-                            val url = SettingsStore.getSubscriptionUrl(applicationContext)
+                            val url = command.subscriptionUrl ?: SettingsStore.getSubscriptionUrl(applicationContext)
                             require(!url.isNullOrBlank()) { "尚未设置订阅地址" }
                             ProxyManager.importConfig(applicationContext, url, ::report)
                         }
@@ -91,7 +92,9 @@ class ProxyService : Service() {
                         desiredConnected = false
                         SettingsStore.setConnectionRequested(applicationContext, false)
                     }
-                    report("操作失败：${e.message}")
+                    val message = if (command.action == ACTION_IMPORT) "订阅导入失败，请检查订阅地址、配置格式和网络"
+                        else "操作失败：${e.message}"
+                    report(message)
                 } finally {
                     withContext(Dispatchers.Main) {
                         pendingCommands--
@@ -128,7 +131,7 @@ class ProxyService : Service() {
         }
         pendingCommands++
         isBusy = true
-        commands.trySend(Command(action, startId))
+        commands.trySend(Command(action, startId, intent?.getStringExtra(EXTRA_SUBSCRIPTION_URL)))
         updateStatus(lastStatus)
         // 正常断开会 stopSelf；系统回收进程后需重建服务，不能留下指向死端口的代理。
         return START_STICKY

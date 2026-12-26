@@ -11,6 +11,7 @@ import (
 	"github.com/metacubex/mihomo/common/yaml"
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/hub"
+	"github.com/metacubex/mihomo/hub/executor"
 	"github.com/metacubex/mihomo/log"
 )
 
@@ -60,7 +61,7 @@ func Parse(rawConfig *config.RawConfig) (*config.Config, error) {
 	return cfg, nil
 }
 
-func Load(path string) error {
+func Load(path string, preview bool) error {
 	rawCfg, err := UnmarshalAndPatch(path)
 	if err != nil {
 		log.Errorln("Load %s: %s", path, err.Error())
@@ -68,7 +69,9 @@ func Load(path string) error {
 		return err
 	}
 
-	logDns(rawCfg)
+	if !preview {
+		logDns(rawCfg)
+	}
 
 	cfg, err := Parse(rawCfg)
 	if err != nil {
@@ -77,8 +80,20 @@ func Load(path string) error {
 		return err
 	}
 
-	// like hub.Parse()
-	hub.ApplyConfig(cfg)
+	if preview {
+		// Node selection and tests need the configured outbounds and DNS resolver.
+		// Opening the catalogue must not start subscription-defined listeners.
+		cfg.General.Inbound = config.Inbound{}
+		cfg.DNS.Listen = ""
+		cfg.Listeners = nil
+		cfg.Tunnels = nil
+		cfg.NTP.Enable = false
+		cfg.IPTables.Enable = false
+		cfg.General.GeoAutoUpdate = false
+		executor.ApplyConfig(cfg, true)
+	} else {
+		hub.ApplyConfig(cfg)
+	}
 
 	app.ApplySubtitlePattern(rawCfg.ClashForAndroid.UiSubtitlePattern)
 

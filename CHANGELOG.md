@@ -6,6 +6,12 @@ This record was reconstructed on **2026-10-21** from Git commits, existing devel
 
 ## Unreleased / 尚未发行
 
+### TV interface and node tests / 电视界面与节点实测
+
+- Keep connection status and the current or preselected node above the D-pad navigable subscription list. Open network details separately. / 首页固定连接与节点状态，网络详情独立打开。
+- Add persistent warm, Apple-inspired light, and Material 3-inspired purple themes. / 支持暖色、Apple 浅色和 Material 3 柔紫主题。
+- Measure actual HTTPS latency per node or download throughput for the selected node, including before connecting. / 支持连接前逐节点测延迟和按需测下载速度，测速不改写系统代理。
+
 ### Source changes committed on 2026-10-21
 
 Source: [58d36ac — 暂代验证](https://github.com/tonygyf/tvproxy_app/commit/58d36ac0297c6f29d49ad01bcefc6f6a5fee6ca4).

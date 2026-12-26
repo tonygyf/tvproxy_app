@@ -1,0 +1,43 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/tv_table_row_height"
+    android:gravity="center_vertical"
+    android:focusable="true"
+    android:background="@drawable/tv_node_bg"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp">
+
+    <TextView
+        android:id="@+id/probeTitle"
+        style="@style/TvLabel"
+        android:duplicateParentState="true"
+        android:textColor="@color/tv_row_text"
+        android:layout_width="112dp"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="@dimen/tv_table_label_text" />
+
+    <TextView
+        android:id="@+id/probeDetail"
+        style="@style/TvMutedText"
+        android:duplicateParentState="true"
+        android:textColor="@color/tv_row_detail_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginEnd="12dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="@dimen/tv_table_text" />
+
+    <TextView
+        android:id="@+id/probeResult"
+        style="@style/TvLabel"
+        android:duplicateParentState="true"
+        android:textColor="@color/tv_row_text"
+        android:layout_width="@dimen/tv_metric_width"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textSize="@dimen/tv_table_text" />
+</LinearLayout>

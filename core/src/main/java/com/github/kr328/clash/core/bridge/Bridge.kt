@@ -35,7 +35,10 @@ object Bridge {
         force: Boolean
     )
 
-    external fun nativeLoad(completable: CompletableDeferred<Unit>, path: String)
+    external fun nativeLoad(completable: CompletableDeferred<Unit>, path: String, preview: Boolean)
+    external fun nativeOpenNodeProbe(): Long
+    external fun nativeRunNodeProbe(id: Long, group: String, node: String, target: String, speed: Boolean): Double
+    external fun nativeCloseNodeProbe(id: Long)
     external fun nativeQueryProviders(): String
     external fun nativeUpdateProvider(
         completable: CompletableDeferred<Unit>,

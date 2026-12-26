@@ -2,7 +2,7 @@
 
 [简体中文 README](../README.md) · [English README](../README.en.md) · [Evidence](REVIEW_EVIDENCE.md)
 
-Updated: **2026-10-21**. “Declared,” “built,” and “device verified” are separate statuses. 构建声明、编译结果与设备验收分别记录。
+Updated **2026-11-30**. “Declared,” “built,” and “device verified” are separate statuses. 构建声明、编译结果与设备验收分别记录。
 
 ## Platform matrix / 平台矩阵
 
@@ -13,7 +13,7 @@ Updated: **2026-10-21**. “Declared,” “built,” and “device verified” 
 | Other Android TVs / boxes | Requires system proxy support and ADB grant | Device-specific verification pending |
 | Phones / tablets | APK may install on a matching API/ABI | No dedicated layout or interaction acceptance |
 | Language / 语言 | Clickable Chinese/English project documentation | Current application UI strings are primarily Chinese; an English UI localization is not claimed |
-| Android emulators | x86/x86_64 build targets | APKs built; local emulator could not launch due to Windows runtime/DLL failure (`0xC0000135`) |
+| Android emulators | x86/x86_64 build targets | Android 16 (API 36) x86_64 emulator passed eight instrumentation tests and D-pad checks at simulated 720p and 1080p |
 
 The project does not claim that all Xiaomi TVs lack `VpnService`. It addresses the maintainer's target device constraint. 本项目以目标设备的实际约束为设计背景，不泛化厂商系统能力。
 
@@ -24,7 +24,7 @@ The project does not claim that all Xiaomi TVs lack `VpnService`. It addresses t
 | `arm64-v8a` | Built / 已构建 | Available | Pending |
 | `armeabi-v7a` | Built / 已构建 | Available | Pending |
 | `x86` | Built / 已构建 | Not listed | Pending |
-| `x86_64` | Built / 已构建 | Available | Pending |
+| `x86_64` | Built / 已构建 | Available | API 36 emulator passed; TV hardware pending |
 
 Select by `adb shell getprop ro.product.cpu.abilist`. A TV with a 64-bit CPU can still run a 32-bit Android userspace.
 

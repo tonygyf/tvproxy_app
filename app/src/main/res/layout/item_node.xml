@@ -1,0 +1,55 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/tv_dashboard_row_height"
+    android:gravity="center_vertical"
+    android:background="@drawable/tv_node_bg"
+    android:stateListAnimator="@animator/tv_row_lift"
+    android:paddingStart="@dimen/tv_row_inset"
+    android:paddingEnd="@dimen/tv_row_inset">
+
+    <ImageView
+        android:id="@+id/nodeCheck"
+        android:layout_width="@dimen/tv_check_space"
+        android:layout_height="@dimen/tv_icon"
+        android:scaleType="fitStart"
+        android:src="@drawable/ic_check"
+        android:duplicateParentState="true"
+        app:tint="@color/tv_check_text"
+        android:importantForAccessibility="no"
+        android:visibility="invisible" />
+
+    <TextView
+        android:id="@+id/nodeTitle"
+        style="@style/TvLabel"
+        android:duplicateParentState="true"
+        android:textColor="@color/tv_row_text"
+        android:textSize="@dimen/tv_table_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/nodeDelay"
+        style="@style/TvMutedText"
+        android:duplicateParentState="true"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:textSize="@dimen/tv_table_text"
+        android:layout_width="@dimen/tv_metric_width"
+        android:layout_height="wrap_content"
+        android:gravity="end" />
+
+    <TextView
+        android:id="@+id/nodeSpeed"
+        style="@style/TvMutedText"
+        android:duplicateParentState="true"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:textSize="@dimen/tv_table_text"
+        android:layout_width="@dimen/tv_speed_width"
+        android:layout_height="wrap_content"
+        android:gravity="end" />
+</LinearLayout>

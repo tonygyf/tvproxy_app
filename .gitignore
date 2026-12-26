@@ -128,3 +128,5 @@ Desktop.ini
 *.bak
 *.swp
 *~
+# Local subscription configuration (do not publish)
+/sub

@@ -8,6 +8,9 @@ import android.provider.Settings
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.github.kr328.clash.core.Clash
+import com.github.kr328.clash.core.model.ProxySort
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -102,6 +105,9 @@ class ProxyRecoveryTest {
     @Test
     fun cancelledStartupDoesNotInstallProxy() = runBlocking {
         ProxyManager.start(context, shouldConnect = { false }, onStatus = {})
+        var checks = 0
+        ProxyManager.start(context, shouldConnect = { ++checks == 1 }, onStatus = {})
+        assertEquals(2, checks)
         assertFalse(ProxyManager.isRunning())
         assertFalse(SystemProxy.hasLocalSettings(context))
     }
@@ -186,6 +192,41 @@ class ProxyRecoveryTest {
             Clash.fetchAndValid(profile, url, true) {}.await()
         }
         assertTrue(profile.resolve("config.yaml").readText().contains("updated-node"))
+    }
+
+    @Test
+    fun nodeProbeUsesNamedOutboundWithoutInstallingSystemProxy() = runBlocking {
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { proxy ->
+            proxy.soTimeout = 7000
+            profile.resolve("config.yaml").writeText(
+                config.replace("proxy-groups:", """
+                      - {name: probe-node, type: http, server: 127.0.0.1, port: ${proxy.localPort}}
+                    proxy-groups:
+                """.trimIndent()).replace("[test-node, DIRECT]", "[test-node, probe-node, DIRECT]")
+            )
+            Clash.load(profile, preview = true).await()
+            val proxyRequest = async(Dispatchers.IO) {
+                proxy.accept().use { client ->
+                    client.soTimeout = 3000
+                    val reader = client.getInputStream().bufferedReader()
+                    assertEquals("CONNECT probe.invalid:80 HTTP/1.1", reader.readLine())
+                    while (!reader.readLine().isNullOrEmpty()) Unit
+                    val output = client.getOutputStream()
+                    output.write("HTTP/1.1 200 Connection Established\r\n\r\n".toByteArray())
+                    output.flush()
+                    assertEquals("GET /latency HTTP/1.1", reader.readLine())
+                    while (!reader.readLine().isNullOrEmpty()) Unit
+                    output.write("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n".toByteArray())
+                    output.flush()
+                }
+            }
+
+            val delay = Clash.probeNode("test-select", "probe-node", "http://probe.invalid/latency", false)
+            assertTrue("the named node must return an actual response", delay >= 1.0)
+            proxyRequest.await()
+            assertFalse(SystemProxy.hasLocalSettings(context))
+            assertEquals("test-node", Clash.queryGroup("test-select", ProxySort.Default).now)
+        }
     }
 
     private suspend fun serveOnce(code: Int, body: String, action: suspend (String) -> Unit) {
