@@ -35,7 +35,7 @@ The 2026-11-30 local preview built four ABI Debug APKs and passed all eight inst
 - Fresh isolated Android 16 / API 36 x86_64 emulator: all 8 instrumentation tests passed, including start/stop recovery, preservation of unrelated proxies, rejected subscription recovery, and named-node probe. The app launched at simulated 1920x1080, and D-pad input moved focus to the network-details control.
 - This does not establish ARM runtime or Xiaomi TV launcher recovery; target-TV acceptance is still pending.
 - The historical v1.0 published ARM64 APK matched its recorded SHA-256. All four v1.1.0 release candidate APKs are now signed and verified by Android SDK apksigner using the same certificate SHA-256: be9d016ca7671f7d6e1ce51ce6fd47920c76364edf9f3938b1e614a3bfa0a870. This establishes signing identity continuity, not physical-TV acceptance.
-- The root subscription file is preserved locally byte-for-byte but has been removed from the next Git index and ignored. Existing public history has not been rewritten; credential status and asset provenance still require maintainer review.
+- The root subscription file is preserved locally byte-for-byte but has been removed from the next Git index and ignored. Existing public history has not been rewritten; the status of historical credentials remains unverified. Rotate them if they are still live.
 
 ### Signed candidate assets (2026-12-26)
 
@@ -48,12 +48,12 @@ Built from the working source based on bf09e91. The native version string record
 | app-alpha-x86-release.apk | 58762919 | f30fbb5a4315f70332d1adc85154f800e42c50deaa8fdc05ebc438cefe5152c2 |
 | app-alpha-x86_64-release.apk | 65476269 | b6f670c5c5090ff18eafc16f14cd6867a3cb5aea02be9db2a2b3c6b03c7de76d |
 
-The two bundled Geo files match the historical v1.0 APK byte-for-byte. GeoIP metadata identifies Meta-geoip0, built 2026-08-19 22:50:32 UTC; exact upstream snapshot and artwork provenance are not yet independently established. No new credential-bearing subscription is included.
+The two bundled Geo files match the historical v1.0 APK byte-for-byte. GeoIP metadata identifies Meta-geoip0, built 2026-08-19 22:50:32 UTC; the maintainer confirmed on 2026-12-26 that the bundled resources may be redistributed and the existing artwork is theirs. The exact upstream Geo snapshot revision remains unverified. No new credential-bearing subscription is included.
 
 ## Before publication / 发布前
 
 - Assign a consistent tag, app version, and incremented version code.
-- Complete credential and Geo/artwork provenance reviews.
+- Maintainer confirmed redistribution rights for the bundled resources and existing artwork on 2026-12-26. Historical subscription credential rotation remains advisable if those values are still valid; no new credentials are included. Exact upstream Geo snapshot revision is not independently verified.
 - Add actual device results or retain an explicit preview status.
 - Build, sign, verify, and hash the final release assets from a recorded source state.
 

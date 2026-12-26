@@ -98,3 +98,9 @@ The public tag is `v1.0`, while the tagged and current Gradle files say `0.1.1` 
 ## Updating this ledger / 更新规则
 
 Use `reported → investigated → implemented → verification pending → verified`, with exact evidence at each step. A source change or passing build does not close a device-behavior issue. Add real GitHub links when they exist; retain unresolved and superseded entries rather than rewriting progress.
+
+### 2026-12-26 release follow-up
+
+- TVP-006: the maintainer confirmed redistribution rights for the unchanged Geo data and ownership of the existing application artwork. Exact Geo upstream snapshot revision was not independently verified; no new Geo or artwork snapshot was introduced.
+- TVP-007: the root subscription configuration was removed from the new Git snapshot and ignored, without deleting the local file or rewriting history. Rotate previously exposed credentials if they are still live. No subscription is included in the release APKs.
+- TVP-008: application version 1.1.0 / versionCode 3, signed using the same verified certificate as v1.0. Target-TV acceptance is pending, so the new release is a preview.

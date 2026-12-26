@@ -51,3 +51,7 @@ The project-level GPL choice does not relicense these MIT materials. `grill-me` 
 Xiaomi, Android, Cloudflare, and endpoint/service names identify environments or services. They do not indicate endorsement. Network requests to third-party diagnostic and image providers are described in [COMPATIBILITY](docs/COMPATIBILITY.md#external-requests).
 
 Application artwork is present in the repository, but no separate provenance statement for that artwork was found during this documentation pass. Its source/creation rights should be recorded alongside the Geo-data inventory before the next public binary release. No third-party branding has been added as proof of sponsorship.
+
+## 2026-12-26 release resource confirmation
+
+The maintainer confirmed that the existing artwork is theirs and the bundled resources may be redistributed. The two Geo files were independently verified to be byte-for-byte identical to the signed v1.0 APK; the GeoIP metadata identifies Meta-geoip0 (2026-08-19 22:50:32 UTC). This is a maintainer confirmation of redistribution rights, not an independent verification of the original upstream snapshot revision or an assignment of third-party copyrights. Existing upstream notices remain applicable.
